@@ -4,6 +4,7 @@ import pdfWorker from 'pdfjs-dist/legacy/build/pdf.worker.mjs?url';
 import { PDFDocument, degrees, StandardFonts, rgb } from 'pdf-lib';
 import JSZip from 'jszip';
 import { encryptPDF, EncryptPDFOptions } from '@pdfsmaller/pdf-encrypt';
+import { PdfVectorPatchService, VectorPatchRequest } from './pdf-vector-patch.service';
 
 // Initialize PDF.js worker
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
@@ -478,8 +479,45 @@ export class PdfService {
       
       const page = pages[pageIndex];
 
+      // Etapa vetorial: tenta substituir textos nativos editados diretamente no content stream
+      const vectorRequests: VectorPatchRequest[] = [];
+      const requestToItem = new Map<VectorPatchRequest, PdfEditItem>();
+      for (const item of items) {
+        if (
+          item.type === 'text' &&
+          item.originalText !== undefined &&
+          item.origX !== undefined &&
+          item.origY !== undefined
+        ) {
+          const req: VectorPatchRequest = {
+            originalText: item.originalText,
+            newText: item.text || '',
+            origX: item.origX,
+            origY: item.origY,
+            origFontSize: item.origFontSize,
+            newX: item.x,
+            newY: item.y,
+            maskRectId: item.maskRectId,
+          };
+          vectorRequests.push(req);
+          requestToItem.set(req, item);
+        }
+      }
+
+      const { patchedRequests, patchedMaskIds } = PdfVectorPatchService.patchPage(
+        pdf,
+        page,
+        vectorRequests
+      );
+      const patchedTextItems = new Set<PdfEditItem>();
+      for (const req of patchedRequests) {
+        const it = requestToItem.get(req);
+        if (it) patchedTextItems.add(it);
+      }
+
       for (const item of items) {
         if (item.type === 'rect') {
+          if (item.id && patchedMaskIds.has(item.id)) continue;
           page.drawRectangle({
             x: item.x,
             y: item.y,
@@ -488,6 +526,7 @@ export class PdfService {
             color: parseColor(item.color, false),
           });
         } else if (item.type === 'text') {
+          if (patchedTextItems.has(item)) continue;
           let selectedFont = item.weight === 'bold' ? fontBold : font;
           if (item.font) {
             const fn = item.font.toLowerCase();
@@ -974,8 +1013,23 @@ export class PdfService {
 }
 
 export type PdfEditItem = 
-  | { type: 'rect', x: number, y: number, width: number, height: number, color: string }
-  | { type: 'text', text: string, x: number, y: number, size: number, color: string, weight?: 'normal' | 'bold', font?: string }
+  | { type: 'rect', id?: string, x: number, y: number, width: number, height: number, color: string }
+  | {
+      type: 'text',
+      id?: string,
+      text: string,
+      x: number,
+      y: number,
+      size: number,
+      color: string,
+      weight?: 'normal' | 'bold',
+      font?: string,
+      originalText?: string,
+      origX?: number,
+      origY?: number,
+      origFontSize?: number,
+      maskRectId?: string,
+    }
   | { type: 'image', dataUrl: string, x: number, y: number, width: number, height: number };
 
 export interface PdfEditOptions {

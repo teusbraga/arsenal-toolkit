@@ -21,6 +21,10 @@ interface UIEditItem {
   weight?: 'normal' | 'bold';
   fontFamily?: string;
   maskRectId?: string;
+  originalText?: string;
+  origXPt?: number;
+  origYPt?: number;
+  origFontSize?: number;
   dataUrl?: string; // Para imagens/assinaturas
 }
 
@@ -33,6 +37,8 @@ interface NativeTextLine {
   hRatio: number;
   fontSizeRatio: number;
   fontSize: number;
+  origXPt: number;
+  origYPt: number;
   fontFace: string;
   isBold: boolean;
   isItalic: boolean;
@@ -753,6 +759,8 @@ export function renderPdfEdit(container: HTMLElement) {
         hRatio,
         fontSizeRatio,
         fontSize: line.fontSize,
+        origXPt: line.xPt,
+        origYPt: line.yPt,
         fontFace: norm.fontFace,
         isBold: norm.isBold,
         isItalic: norm.isItalic,
@@ -828,7 +836,11 @@ export function renderPdfEdit(container: HTMLElement) {
       fontSizeRatio: line.fontSizeRatio,
       fontFamily: line.fontFace,
       weight: line.isBold ? 'bold' : 'normal',
-      maskRectId: maskId
+      maskRectId: maskId,
+      originalText: line.str,
+      origXPt: line.origXPt,
+      origYPt: line.origYPt,
+      origFontSize: line.fontSize,
     };
     pagesEdits[pageNum].push(newTextItem);
 
@@ -1439,6 +1451,7 @@ export function renderPdfEdit(container: HTMLElement) {
             const hPts = (ui.hRatio || 0) * pdfH;
             return {
               type: 'rect',
+              id: ui.id,
               x: ui.xRatio * pdfW,
               y: pdfH - (ui.yRatio * pdfH) - hPts,
               width: wPts,
@@ -1460,13 +1473,19 @@ export function renderPdfEdit(container: HTMLElement) {
             const sizePts = (ui.fontSizeRatio || 0.02) * pdfH;
             return {
               type: 'text',
+              id: ui.id,
               text: ui.text || '',
               x: ui.xRatio * pdfW,
               y: pdfH - (ui.yRatio * pdfH) - (sizePts * 0.82),
               size: sizePts,
               color: ui.color,
               weight: ui.weight || 'normal',
-              font: ui.fontFamily || 'Helvetica'
+              font: ui.fontFamily || 'Helvetica',
+              originalText: ui.originalText,
+              origX: ui.origXPt,
+              origY: ui.origYPt,
+              origFontSize: ui.origFontSize,
+              maskRectId: ui.maskRectId,
             } as PdfEditItem;
           }
         });
