@@ -1,17 +1,17 @@
 # Graph Report - BP tools  (2026-12-07)
 
 ## Corpus Check
-- 103 files · ~126,776 words
+- 104 files · ~128,811 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: .css 5, (none) 1)
 
 ## Summary
-- 760 nodes · 1900 edges · 49 communities (41 shown, 8 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 67 edges (avg confidence: 0.85)
+- 776 nodes · 1928 edges · 55 communities (46 shown, 9 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 66 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6a61133e`
+- Built from commit: `6dc0aa21`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -34,7 +34,7 @@
 - TypeScript Compiler Options
 - Hybrid DOCX Bounding Box Service
 - Office Service Dependencies
-- Office Service DOCX & Excel Core
+- dependencies
 - Hybrid PPTX Box Detection
 - PDF Visual & Text Diff
 - showToast
@@ -44,7 +44,7 @@
 - Aggressive PPTX Conversion Engine
 - Color Palette & Contrast Tools
 - renderImageCompress
-- renderFitnessCalculator
+- renderGeneratorsView
 - renderPdfCompress
 - renderPdfToExcel
 - renderImageConvert
@@ -53,23 +53,29 @@
 - Vercel Deployment Configuration
 - NPM Build & Dev Scripts
 - App Icon 512px Branding
-- Percentage Calculator
+- renderDevTools
+- renderFitnessCalculator
 - App Icon 192px Branding
 - Maskable PWA Icon Branding
 - BP Tools Brand Logo
+- renderFractionsCalculator
+- renderCurrencyConverter
+- renderUtilitariosView
 - Unit Converter
 - PDF to Text Extractor
-- renderPdfOrganize
-- text-to-pdf.view.ts
+- renderPdfToWord
+- renderGraphPlotter
 - PWA HTML Entry Point
 - Favicon SVG Branding
 - Office Service Checkpoint Stub
+- renderImageThumbnails
+- renderDwgToPdf
 
 ## God Nodes (most connected - your core abstractions)
 1. `bindToolHeader()` - 109 edges
 2. `showToast()` - 85 edges
-3. `initRouter()` - 58 edges
-4. `HistoryManager` - 58 edges
+3. `HistoryManager` - 58 edges
+4. `initRouter()` - 58 edges
 5. `handleRoute()` - 57 edges
 6. `historyManager` - 52 edges
 7. `Store` - 44 edges
@@ -82,12 +88,12 @@
   _CHECKPOINTS/checkpoint_v1_hybrid_boxes/README.md → TODO_BUGS.md
 - `Async Font Resolution (getOperatorList + commonObjs.get)` --conceptually_related_to--> `Locally Injected Images Detection Bug`  [INFERRED]
   _CHECKPOINTS/checkpoint_v2_colors_fonts/README.md → TODO_BUGS.md
-- `initRouter()` --calls--> `renderFractionsCalculator()`  [EXTRACTED]
-  src/app/router.ts → src/features/calculator/fractions.view.ts
-- `initRouter()` --calls--> `renderMatricesCalculator()`  [EXTRACTED]
-  src/app/router.ts → src/features/calculator/matrices.view.ts
-- `initRouter()` --calls--> `renderPercentageCalculator()`  [EXTRACTED]
-  src/app/router.ts → src/features/calculator/percentage.view.ts
+- `handleFile()` --calls--> `showToast()`  [EXTRACTED]
+  src/features/pdf/dwg-to-pdf.view.ts → src/components/Toast.ts
+- `initRouter()` --calls--> `renderGeneratorsView()`  [EXTRACTED]
+  src/app/router.ts → src/features/generators/generators.view.ts
+- `handleRoute()` --calls--> `renderGeneratorsView()`  [EXTRACTED]
+  src/app/router.ts → src/features/generators/generators.view.ts
 
 ## Import Cycles
 - None detected.
@@ -97,15 +103,15 @@
 - **Web-to-PDF Compiler Flow** — plano_text_to_pdf_compilador_web_mvp, plano_text_to_pdf_smart_paste_engine, plano_text_to_pdf_native_print_export, src_features_pdf_text_to_pdf_view [EXTRACTED 1.00]
 - **Hybrid Office Extraction Pipeline** — _checkpoints_checkpoint_v1_hybrid_boxes_readme_motor_hibrido_caixas_moveis, _checkpoints_checkpoint_v1_hybrid_boxes_readme_hybrid_office_service, _checkpoints_checkpoint_v1_hybrid_boxes_readme_box_detector, _checkpoints_checkpoint_v1_hybrid_boxes_readme_office_service [INFERRED 0.85]
 
-## Communities (49 total, 8 thin omitted)
+## Communities (55 total, 9 thin omitted)
 
 ### Community 0 - "Core App State & Text-to-PDF"
 Cohesion: 0.10
-Nodes (26): sortablejs, getCategoryIcon(), renderFavoritesView(), Listener, parseStoredArray(), Store, store, ToastType (+18 more)
+Nodes (23): pdfjs-dist, sortablejs, Listener, parseStoredArray(), Store, store, ToastType, bindToolHeader() (+15 more)
 
 ### Community 1 - "initRouter"
-Cohesion: 0.11
-Nodes (15): initRouter(), handleRoute(), renderBasicCalculator(), renderEquationsCalculator(), renderGraphPlotter(), drawGraph(), parseExpression(), renderSalaryCalculator() (+7 more)
+Cohesion: 0.09
+Nodes (21): getCategoryIcon(), initRouter(), handleRoute(), renderFavoritesView(), renderBasicCalculator(), renderEquationsCalculator(), renderMatricesCalculator(), renderPercentageCalculator() (+13 more)
 
 ### Community 2 - "Hybrid Box Detector Engine"
 Cohesion: 0.10
@@ -132,16 +138,16 @@ Cohesion: 0.14
 Nodes (21): NativeTextLine, NativeTextLine, normalizeFontName(), renderPdfEdit(), convertTextToEditable(), fitWrapperToViewport(), getDisplayHeight(), handleFile() (+13 more)
 
 ### Community 8 - "main.ts"
-Cohesion: 0.07
-Nodes (32): AppState, CATEGORIES_LIST, ToolItem, TOOLS_LIST, renderAdSlot(), getActiveSection(), renderBottomNav(), updateBottomNavState() (+24 more)
+Cohesion: 0.06
+Nodes (34): Compilador Web (Ctrl+C -> Ctrl+V = PDF) MVP, historyManager, AppState, CATEGORIES_LIST, ToolItem, TOOLS_LIST, renderAdSlot(), getActiveSection() (+26 more)
 
 ### Community 9 - "Image Compression & Conversion"
-Cohesion: 0.23
-Nodes (8): ImageProcessOptions, ImageService, ThumbnailOptions, PresetItem, PRESETS, renderImageThumbnails(), handleFile(), updatePreview()
+Cohesion: 0.29
+Nodes (5): ImageProcessOptions, ImageService, ThumbnailOptions, PresetItem, PRESETS
 
 ### Community 11 - "DWG to PDF Converter"
-Cohesion: 0.18
-Nodes (15): nasjidwg@^0.19.0, nasjidwg, cloneEntityForPlot(), DwgInspectInfo, DwgToPdfOptions, DwgToPdfResult, DwgToPdfService, isDwgMagic() (+7 more)
+Cohesion: 0.21
+Nodes (13): cloneEntityForPlot(), DwgInspectInfo, DwgToPdfOptions, DwgToPdfResult, DwgToPdfService, isDwgMagic(), isWhiteOrAdaptiveColor(), PAPER_DIMENSIONS (+5 more)
 
 ### Community 12 - "pdf-vector-patch.service.ts"
 Cohesion: 0.06
@@ -152,20 +158,24 @@ Cohesion: 0.18
 Nodes (3): LocalStorageHistoryAdapter, HistoryRecord, IHistoryRepository
 
 ### Community 14 - "DevDependencies & TypeScript Config"
-Cohesion: 0.10
-Nodes (27): dependencies, docx-preview@^0.4.1, html2canvas@^1.4.1, @pdfsmaller/pdf-encrypt@^1.2.0, sortablejs@^1.15.7, @vercel/analytics@^2.0.1, workbox-window@^7.3.0, devDependencies (+19 more)
+Cohesion: 0.16
+Nodes (15): devDependencies, @types/pdfjs-dist@^2.10.377, @types/sortablejs@^1.15.9, typescript@^5.7.3, vite@^6.2.0, vite-plugin-pwa@^0.21.1, name, private (+7 more)
 
 ### Community 15 - "TypeScript Compiler Options"
 Cohesion: 0.12
 Nodes (16): compilerOptions, allowImportingTsExtensions, isolatedModules, lib, module, moduleResolution, noEmit, noFallthroughCasesInSwitch (+8 more)
 
 ### Community 16 - "Hybrid DOCX Bounding Box Service"
-Cohesion: 0.20
-Nodes (8): BoundingBox, detectVisualBoundingBoxes(), CroppedGraphicBox, HybridOfficeService, renderPdfToPptx(), renderPdfToWord(), handleFile(), runConversion()
+Cohesion: 0.12
+Nodes (9): BoundingBox, detectVisualBoundingBoxes(), CroppedGraphicBox, HybridOfficeService, OfficeService, renderPdfToPptx(), renderPdfToWord(), handleFile() (+1 more)
 
 ### Community 17 - "Office Service Dependencies"
-Cohesion: 0.19
-Nodes (13): DocxBlock, DocxBlock, docx@^9.8.1, jszip@^3.10.2, pdf-lib@^1.17.1, pdfjs-dist@^6.3.289, xlsx@^0.18.5, docx (+5 more)
+Cohesion: 0.21
+Nodes (10): DocxBlock, DocxBlock, docx@^9.8.1, jszip@^3.10.2, pdf-lib@^1.17.1, xlsx@^0.18.5, docx, jszip (+2 more)
+
+### Community 18 - "dependencies"
+Cohesion: 0.15
+Nodes (13): dependencies, html2canvas@^1.4.1, nasjidwg@^0.19.0, pdfjs-dist@^6.3.289, @pdfsmaller/pdf-encrypt@^1.2.0, sortablejs@^1.15.7, @vercel/analytics@^2.0.1, workbox-window@^7.3.0 (+5 more)
 
 ### Community 19 - "Hybrid PPTX Box Detection"
 Cohesion: 0.24
@@ -176,16 +186,16 @@ Cohesion: 0.24
 Nodes (13): renderPdfCompare(), buildDiffTokens(), checkReady(), computeLCS(), computeTextDiff(), computeVisualDiff(), copyToCanvas(), escapeHtml() (+5 more)
 
 ### Community 21 - "showToast"
-Cohesion: 0.12
-Nodes (21): showToast(), renderImageBase64(), handleFile(), renderImageResize(), handleFile(), renderDwgToPdf(), handleFile(), renderExcelToPdf() (+13 more)
+Cohesion: 0.13
+Nodes (21): showToast(), renderImageBase64(), handleFile(), renderImageResize(), handleFile(), renderExcelToPdf(), handleFile(), renderSheetPreview() (+13 more)
 
 ### Community 22 - "PNG Icon Generator Script"
 Cohesion: 0.20
 Nodes (8): crc32(), crcTable, createChunk(), createPng(), fs, iconsDir, path, zlib
 
 ### Community 23 - "Word to PDF Converter"
-Cohesion: 0.39
-Nodes (6): cleanWinAnsi(), DocxConversionResult, hexToRgb(), normalizeFontFamily(), parseCssColor(), WordToPdfService
+Cohesion: 0.29
+Nodes (8): docx-preview@^0.4.1, docx-preview, cleanWinAnsi(), DocxConversionResult, hexToRgb(), normalizeFontFamily(), parseCssColor(), WordToPdfService
 
 ### Community 24 - "renderFileChecksum"
 Cohesion: 0.60
@@ -196,16 +206,16 @@ Cohesion: 0.24
 Nodes (4): AggressiveEnginePptx, AggressiveEnginePptx, pptxgenjs@^4.0.1, pptxgenjs
 
 ### Community 26 - "Color Palette & Contrast Tools"
-Cohesion: 0.25
+Cohesion: 0.31
 Nodes (7): getLuminance(), hexToRgb(), renderColorsView(), updateColorValues(), updateContrast(), rgbToHex(), rgbToHsl()
 
 ### Community 27 - "renderImageCompress"
 Cohesion: 1.00
 Nodes (4): formatBytes(), renderImageCompress(), handleFile(), triggerCompression()
 
-### Community 28 - "renderFitnessCalculator"
-Cohesion: 0.06
-Nodes (19): normalizeText(), renderUtilitariosView(), applyUtilFilters(), gcd(), lcm(), renderFractionsCalculator(), calcMdcMmc(), calcOperations() (+11 more)
+### Community 28 - "renderGeneratorsView"
+Cohesion: 0.12
+Nodes (18): drawQrCodeOnCanvas(), renderGeneratorsView(), applyPreset(), parseIntInput(), runRandom(), syncBonusVisibility(), updateQr(), drawFromRange() (+10 more)
 
 ### Community 29 - "renderPdfCompress"
 Cohesion: 0.67
@@ -247,6 +257,18 @@ Nodes (3): Maskable PWA App Icon (maskable.png), Monochrome Drafting Compass and
 Cohesion: 0.67
 Nodes (3): BP Tools Brand Logo, Drafting Compass with Ruler Icon, Precision Engineering and Utility Tooling Motif
 
+### Community 42 - "renderFractionsCalculator"
+Cohesion: 0.53
+Nodes (6): gcd(), lcm(), renderFractionsCalculator(), calcMdcMmc(), calcOperations(), calcSimplify()
+
+### Community 43 - "renderCurrencyConverter"
+Cohesion: 1.00
+Nodes (4): renderCurrencyConverter(), convert(), fetchLiveRates(), renderPopularList()
+
+### Community 44 - "renderUtilitariosView"
+Cohesion: 1.00
+Nodes (3): normalizeText(), renderUtilitariosView(), applyUtilFilters()
+
 ### Community 45 - "Unit Converter"
 Cohesion: 1.00
 Nodes (3): renderUnitsConverter(), convert(), populateSelects()
@@ -255,33 +277,37 @@ Nodes (3): renderUnitsConverter(), convert(), populateSelects()
 Cohesion: 1.00
 Nodes (3): renderPdfToText(), handleFile(), updateTextarea()
 
-### Community 47 - "renderPdfOrganize"
-Cohesion: 0.33
-Nodes (6): renderPdfOrganize(), handleFile(), renderGrid(), renderPdfToWord(), handleFile(), runConversion()
+### Community 47 - "renderPdfToWord"
+Cohesion: 1.00
+Nodes (3): renderPdfToWord(), handleFile(), runConversion()
 
-### Community 48 - "text-to-pdf.view.ts"
-Cohesion: 0.32
-Nodes (4): Compilador Web (Ctrl+C -> Ctrl+V = PDF) MVP, historyManager, renderTextToPdf(), sanitizeWebHtml()
+### Community 48 - "renderGraphPlotter"
+Cohesion: 1.00
+Nodes (3): renderGraphPlotter(), drawGraph(), parseExpression()
+
+### Community 53 - "renderImageThumbnails"
+Cohesion: 1.00
+Nodes (3): renderImageThumbnails(), handleFile(), updatePreview()
 
 ## Knowledge Gaps
-- **22 isolated node(s):** `RFC-4180`, `RFC-1321`, `historyManager`, `AGRESSIVE_ENGINE_PPTX.ts`, `box-detector.ts` (+17 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 183 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **22 isolated node(s):** `RFC-1321`, `RFC-4180`, `AGRESSIVE_ENGINE_PPTX.ts`, `box-detector.ts`, `pdf-to-pptx.view.ts` (+17 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 187 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **9 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `pdfjs-dist` connect `Office Service Dependencies` to `Core App State & Text-to-PDF`, `Hybrid Box Detector Engine`, `PDF to DWG CAD Converter`, `Vector PDF Editor`, `DevDependencies & TypeScript Config`, `Hybrid DOCX Bounding Box Service`, `Hybrid PPTX Box Detection`?**
-  _High betweenness centrality (0.157) - this node is a cross-community bridge._
-- **What connects `RFC-4180`, `RFC-1321`, `historyManager` to the rest of the system?**
+- **Why does `pdfjs-dist` connect `Core App State & Text-to-PDF` to `Hybrid Box Detector Engine`, `PDF to DWG CAD Converter`, `Vector PDF Editor`, `DevDependencies & TypeScript Config`, `Hybrid DOCX Bounding Box Service`, `Office Service Dependencies`, `dependencies`, `Hybrid PPTX Box Detection`?**
+  _High betweenness centrality (0.154) - this node is a cross-community bridge._
+- **What connects `RFC-1321`, `RFC-4180`, `AGRESSIVE_ENGINE_PPTX.ts` to the rest of the system?**
   _22 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Core App State & Text-to-PDF` be split into smaller, more focused modules?**
-  _Cohesion score 0.10123180291153415 - nodes in this community are weakly interconnected._
-- **Why does `bindToolHeader()` connect `Core App State & Text-to-PDF` to `initRouter`, `PDF Merge, Compress & Image-to-PDF`, `File Analyzer & Checksum`, `PDF to DWG CAD Converter`, `Excel Formula & Sheet Engine`, `Vector PDF Editor`, `Image Compression & Conversion`, `DWG to PDF Converter`, `PDF Visual & Text Diff`, `showToast`, `renderFileChecksum`, `Color Palette & Contrast Tools`, `renderImageCompress`, `renderFitnessCalculator`, `renderPdfCompress`, `renderPdfToExcel`, `renderImageConvert`, `PDF Password Unlocker`, `Text Manipulation & Diff Tools`, `Percentage Calculator`, `Unit Converter`, `PDF to Text Extractor`, `renderPdfOrganize`, `text-to-pdf.view.ts`?**
-  _High betweenness centrality (0.132) - this node is a cross-community bridge._
+  _Cohesion score 0.10398289227479283 - nodes in this community are weakly interconnected._
+- **Why does `bindToolHeader()` connect `Core App State & Text-to-PDF` to `initRouter`, `PDF Merge, Compress & Image-to-PDF`, `File Analyzer & Checksum`, `PDF to DWG CAD Converter`, `Excel Formula & Sheet Engine`, `Vector PDF Editor`, `main.ts`, `Image Compression & Conversion`, `DWG to PDF Converter`, `PDF Visual & Text Diff`, `showToast`, `renderFileChecksum`, `Color Palette & Contrast Tools`, `renderImageCompress`, `renderGeneratorsView`, `renderPdfCompress`, `renderPdfToExcel`, `renderImageConvert`, `PDF Password Unlocker`, `Text Manipulation & Diff Tools`, `renderDevTools`, `renderFitnessCalculator`, `renderFractionsCalculator`, `renderCurrencyConverter`, `Unit Converter`, `PDF to Text Extractor`, `renderPdfToWord`, `renderGraphPlotter`, `renderImageThumbnails`, `renderDwgToPdf`?**
+  _High betweenness centrality (0.137) - this node is a cross-community bridge._
 - **Should `initRouter` be split into smaller, more focused modules?**
-  _Cohesion score 0.11384615384615385 - nodes in this community are weakly interconnected._
-- **Why does `showToast()` connect `showToast` to `Core App State & Text-to-PDF`, `PDF Password Unlocker`, `PDF Merge, Compress & Image-to-PDF`, `File Analyzer & Checksum`, `PDF to DWG CAD Converter`, `Vector PDF Editor`, `Image Compression & Conversion`, `DWG to PDF Converter`, `PDF to Text Extractor`, `renderPdfOrganize`, `text-to-pdf.view.ts`, `PDF Visual & Text Diff`, `renderFileChecksum`, `renderImageCompress`, `renderPdfCompress`, `renderPdfToExcel`, `renderImageConvert`?**
-  _High betweenness centrality (0.087) - this node is a cross-community bridge._
+  _Cohesion score 0.09268292682926829 - nodes in this community are weakly interconnected._
+- **Why does `showToast()` connect `showToast` to `Core App State & Text-to-PDF`, `initRouter`, `PDF Merge, Compress & Image-to-PDF`, `File Analyzer & Checksum`, `PDF to DWG CAD Converter`, `Vector PDF Editor`, `main.ts`, `Image Compression & Conversion`, `DWG to PDF Converter`, `PDF Visual & Text Diff`, `renderFileChecksum`, `renderImageCompress`, `renderPdfCompress`, `renderPdfToExcel`, `renderImageConvert`, `PDF Password Unlocker`, `PDF to Text Extractor`, `renderPdfToWord`, `renderImageThumbnails`, `renderDwgToPdf`?**
+  _High betweenness centrality (0.084) - this node is a cross-community bridge._
 - **Should `Hybrid Box Detector Engine` be split into smaller, more focused modules?**
   _Cohesion score 0.09841269841269841 - nodes in this community are weakly interconnected._
