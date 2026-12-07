@@ -1,22 +1,32 @@
-import { store } from '../../app/store';
+import { AppState, store } from '../../app/store';
+
+function getActiveSection(route: string): 'pdf' | 'utils' | 'favorites' {
+  if (route === '#/favoritos') return 'favorites';
+  if (
+    route === '#/' ||
+    route === '' ||
+    route === '#/categoria/pdf' ||
+    route.startsWith('#/pdf/')
+  ) {
+    return 'pdf';
+  }
+  return 'utils';
+}
 
 export function renderSidebar(container: HTMLElement): void {
-  const currentRoute = store.getState().currentRoute;
+  const state = store.getState();
 
   container.innerHTML = `
-    <aside class="app-sidebar" id="main-sidebar">
-      <!-- Header / Logo (conforme mockup) -->
+    <aside class="app-sidebar" id="main-sidebar" aria-label="Navegação principal">
       <div class="sidebar-header">
         <a href="#/" class="logo-badge">
-          <!-- Ícone do Arsenal PDF (logo gerada) -->
-          <img src="/logo.jpg" alt="Arsenal PDF Logo" class="logo-icon-img" style="width: 24px; height: 24px; border-radius: 0; object-fit: cover;" />
-          <span style="font-weight: 700;">Arsenal PDF</span>
+          <img src="/logo.svg" alt="Arsenal PDF" class="logo-icon-svg" />
+          <span>Arsenal PDF</span>
         </a>
       </div>
 
-      <!-- Links de Navegação -->
       <nav class="sidebar-nav">
-        <a href="#/" class="nav-item ${currentRoute === '#/' || currentRoute === '' || currentRoute.includes('categoria/pdf') ? 'active' : ''}" data-route="#/">
+        <a href="#/" class="nav-item" data-nav="pdf">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
             <polyline points="14 2 14 8 20 8"/>
@@ -24,7 +34,7 @@ export function renderSidebar(container: HTMLElement): void {
           <span>Arsenal PDF</span>
         </a>
 
-        <a href="#/utilitarios" class="nav-item ${currentRoute.includes('utilitarios') || (currentRoute.includes('categoria') && !currentRoute.includes('pdf')) ? 'active' : ''}" data-route="#/utilitarios">
+        <a href="#/utilitarios" class="nav-item" data-nav="utils">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="3" width="7" height="7"></rect>
             <rect x="14" y="3" width="7" height="7"></rect>
@@ -34,7 +44,7 @@ export function renderSidebar(container: HTMLElement): void {
           <span>Utilitários do Arsenal</span>
         </a>
 
-        <a href="#/favoritos" class="nav-item ${currentRoute === '#/favoritos' ? 'active' : ''}" data-route="#/favoritos">
+        <a href="#/favoritos" class="nav-item" data-nav="favorites">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
           </svg>
@@ -42,32 +52,31 @@ export function renderSidebar(container: HTMLElement): void {
         </a>
       </nav>
 
-      <!-- Rodapé do Usuário -->
       <div class="sidebar-footer">
-        <div class="user-mini">
-          <div class="user-avatar">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-              <circle cx="12" cy="7" r="4"/>
-            </svg>
-          </div>
+        <div class="sidebar-status-box">
+          <span class="status-dot ${state.isOnline ? '' : 'offline'}" id="sidebar-status-dot"></span>
           <div class="user-info">
-            <span class="user-name">Minha Conta</span>
-            <span class="user-role">Modo Local</span>
+            <span class="user-name">100% Client-Side</span>
+            <span class="user-role" id="sidebar-status-text">${state.isOnline ? 'Pronto para Uso Offline' : 'Modo Offline Ativo'}</span>
           </div>
         </div>
       </div>
     </aside>
   `;
 
-  // Listener para atualização da rota ativa
-  container.querySelectorAll('.nav-item').forEach((item) => {
-    item.addEventListener('click', (e) => {
-      e.preventDefault();
-      const route = item.getAttribute('data-route');
-      if (route) {
-        window.location.hash = route;
-      }
-    });
+  updateSidebarState(container, state);
+}
+
+export function updateSidebarState(container: HTMLElement, state: AppState): void {
+  const activeSection = getActiveSection(state.currentRoute);
+
+  container.querySelectorAll<HTMLElement>('.nav-item').forEach((item) => {
+    const key = item.getAttribute('data-nav');
+    item.classList.toggle('active', key === activeSection);
   });
+
+  const dot = container.querySelector('#sidebar-status-dot');
+  const txt = container.querySelector('#sidebar-status-text');
+  if (dot) dot.classList.toggle('offline', !state.isOnline);
+  if (txt) txt.textContent = state.isOnline ? 'Pronto para Uso Offline' : 'Modo Offline Ativo';
 }

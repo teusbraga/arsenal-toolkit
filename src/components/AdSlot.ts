@@ -9,8 +9,8 @@ export function renderAdSlot(slotId: string = 'ad-banner-default'): HTMLElement 
 
   if (!state.isOnline) {
     wrapper.innerHTML = `
-      <span class="ad-slot-label">Backpack Tools</span>
-      <span style="font-size: 0.78rem; color: var(--text-secondary);">⚡ Modo Offline Ativo • Produtividade Sem Interrupções</span>
+      <span class="ad-slot-label">Arsenal PDF</span>
+      <span style="font-size: 0.8rem; color: var(--text-secondary);">Modo Offline Ativo • Produtividade Sem Interrupções</span>
     `;
     return wrapper;
   }
@@ -18,7 +18,7 @@ export function renderAdSlot(slotId: string = 'ad-banner-default'): HTMLElement 
   // Em modo online, prepara o slot para Google AdSense
   wrapper.innerHTML = `
     <span class="ad-slot-label">Publicidade</span>
-    <div style="font-size: 0.78rem; color: var(--text-tertiary); display: flex; align-items: center; gap: 6px;">
+    <div style="font-size: 0.8rem; color: var(--text-tertiary); display: flex; align-items: center; gap: 6px;">
       <span>Espaço Reservado para Anúncio</span>
     </div>
   `;
