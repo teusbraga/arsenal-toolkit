@@ -1,6 +1,8 @@
 import Sortable from 'sortablejs';
 import { PdfService } from './pdf.service';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
+import { showToast } from '../../components/Toast';
 
 interface ImageRecord {
   id: string;
@@ -14,6 +16,7 @@ export function renderImageToPdf(container: HTMLElement) {
   let isProcessing = false;
 
   container.innerHTML = `
+  <div class="tool-view-wrapper tool-view-wrapper--wide">
     <div class="tool-view-header">
       <div class="tool-header-left">
         <button class="btn-back" id="btn-back-img-pdf" title="Voltar">
@@ -39,15 +42,20 @@ export function renderImageToPdf(container: HTMLElement) {
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
       Gerar PDF (0 imagens)
     </button>
+  </div>
   `;
 
-  const btnBack = container.querySelector('#btn-back-img-pdf') as HTMLButtonElement;
+  bindToolHeader(container, {
+    toolId: 'image-to-pdf',
+    backBtnSelector: '#btn-back-img-pdf',
+    favBtnSelector: '#btn-fav-img-pdf',
+    fallbackHash: '#/',
+  });
+
   const dropzone = container.querySelector('#img-pdf-dropzone') as HTMLDivElement;
   const fileInput = container.querySelector('#img-pdf-file-input') as HTMLInputElement;
   const gridContainer = container.querySelector('#img-pdf-grid-container') as HTMLDivElement;
   const btnExecute = container.querySelector('#btn-img-pdf-execute') as HTMLButtonElement;
-
-  btnBack.addEventListener('click', () => { window.location.hash = ''; });
 
   // Setup Dropzone
   dropzone.addEventListener('click', () => fileInput.click());
@@ -194,7 +202,7 @@ export function renderImageToPdf(container: HTMLElement) {
       
     } catch (err) {
       console.error(err);
-      alert('Erro ao gerar o PDF. Verifique os formatos de imagem.');
+      showToast('Erro ao gerar o PDF. Verifique os formatos de imagem.', 'error');
     } finally {
       isProcessing = false;
       btnExecute.disabled = false;

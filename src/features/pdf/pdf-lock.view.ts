@@ -1,6 +1,8 @@
 import { PdfService } from './pdf.service';
 import { historyManager } from '../../core/history/history.manager';
 import * as pdfjsLib from 'pdfjs-dist';
+import { bindToolHeader } from '../../components/ToolHeader';
+import { showToast } from '../../components/Toast';
 
 export function renderPdfLock(container: HTMLElement) {
   let selectedFile: File | null = null;
@@ -10,6 +12,7 @@ export function renderPdfLock(container: HTMLElement) {
   let isProcessing = false;
 
   container.innerHTML = `
+  <div class="tool-view-wrapper">
     <div class="tool-view-header">
       <div class="tool-header-left">
         <button class="btn-back" id="btn-back-pdflock" title="Voltar">
@@ -31,7 +34,7 @@ export function renderPdfLock(container: HTMLElement) {
         </svg>
         <div class="dropzone-text">Arraste seu PDF para proteger com senha</div>
         <div class="dropzone-hint">Criptografia militar AES-256 e controle de permissões de cópia e impressão</div>
-        <div style="margin-top: 14px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: rgba(34, 197, 94, 0.1); color: #16a34a; border-radius: 999px; font-size: 0.75rem; font-weight: 600;">
+        <div style="margin-top: 14px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: var(--status-success-bg); color: var(--status-success); border-radius: 999px; font-size: 0.75rem; font-weight: 600;">
           <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
           100% Local & Seguro • Nenhuma senha ou arquivo é enviado para servidores
         </div>
@@ -46,11 +49,11 @@ export function renderPdfLock(container: HTMLElement) {
       <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 12px; padding: 18px; margin-bottom: 18px;">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
           <div style="display: flex; gap: 14px; align-items: center;">
-            <div style="width: 44px; height: 44px; border-radius: 10px; background: var(--bg-page); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; color: var(--text-primary);">
+            <div style="width: 44px; height: 44px; border-radius: 10px; background: var(--bg-page); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; color: var(--text-main);">
               <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
             </div>
             <div>
-              <div id="pdflock-file-name" style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary); word-break: break-all;">-</div>
+              <div id="pdflock-file-name" style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); word-break: break-all;">-</div>
               <div style="display: flex; gap: 8px; font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px;">
                 <span id="pdflock-file-size">-</span>
                 <span>•</span>
@@ -58,7 +61,7 @@ export function renderPdfLock(container: HTMLElement) {
               </div>
             </div>
           </div>
-          <button class="btn-back" id="btn-pdflock-reset" style="height: 34px; padding: 0 12px; font-size: 0.8rem;">
+          <button class="btn-secondary btn-sm" id="btn-pdflock-reset">
             Trocar Arquivo
           </button>
         </div>
@@ -66,7 +69,7 @@ export function renderPdfLock(container: HTMLElement) {
 
       <!-- Password Configuration Card -->
       <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 12px; padding: 22px; margin-bottom: 18px;">
-        <h3 style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
+        <h3 style="font-size: 1rem; font-weight: 700; color: var(--text-main); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           Definir Senha de Abertura
         </h3>
@@ -114,7 +117,7 @@ export function renderPdfLock(container: HTMLElement) {
             
             <!-- Algorithm -->
             <div style="margin-bottom: 14px;">
-              <label style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">Algoritmo de Segurança</label>
+              <label style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Algoritmo de Segurança</label>
               <select id="select-pdflock-algo" class="form-input" style="font-size: 0.85rem;">
                 <option value="AES-256" selected>AES-256 bits (Padrão da Indústria - Mais Seguro)</option>
                 <option value="RC4">RC4 128 bits (Compatibilidade com Leitores Legados)</option>
@@ -122,7 +125,7 @@ export function renderPdfLock(container: HTMLElement) {
             </div>
 
             <!-- Permissions Checkboxes -->
-            <label style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">Permissões Permitidas ao Leitor</label>
+            <label style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-main); margin-bottom: 8px;">Permissões Permitidas ao Leitor</label>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 14px;">
               <label style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text-secondary); cursor: pointer;">
                 <input type="checkbox" id="check-allow-print" checked />
@@ -147,7 +150,7 @@ export function renderPdfLock(container: HTMLElement) {
 
             <!-- Owner Password (Optional) -->
             <div>
-              <label style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-primary); margin-bottom: 4px;">Senha de Proprietário / Mestre (Opcional)</label>
+              <label style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-main); margin-bottom: 4px;">Senha de Proprietário / Mestre (Opcional)</label>
               <input type="password" id="input-pdflock-owner" class="form-input" placeholder="Para alterar permissões posteriormente..." style="font-size: 0.85rem;" autocomplete="off" />
               <div style="font-size: 0.75rem; color: var(--text-tertiary); margin-top: 3px;">Se não preenchida, o documento usará uma chave mestre aleatória.</div>
             </div>
@@ -166,13 +169,13 @@ export function renderPdfLock(container: HTMLElement) {
       </div>
 
       <!-- Success Result Box -->
-      <div id="pdflock-result-box" style="display: none; background: rgba(34, 197, 94, 0.05); border: 1px solid rgba(34, 197, 94, 0.3); border-radius: 12px; padding: 24px; text-align: center; margin-top: 16px;">
-        <div style="width: 52px; height: 52px; border-radius: 50%; background: rgba(34, 197, 94, 0.15); color: #22c55e; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;">
+      <div id="pdflock-result-box" style="display: none; background: var(--status-success-bg); border: 1px solid var(--status-success); border-radius: 12px; padding: 24px; text-align: center; margin-top: 16px;">
+        <div style="width: 52px; height: 52px; border-radius: 50%; background: var(--status-success-bg); color: var(--status-success); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;">
           <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="20 6 9 17 4 12"/>
           </svg>
         </div>
-        <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">PDF Protegido com Sucesso!</h3>
+        <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-main); margin-bottom: 6px;">PDF Protegido com Sucesso!</h3>
         <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 20px; max-width: 480px; margin-left: auto; margin-right: auto;" id="pdflock-success-desc">
           O arquivo foi criptografado com o algoritmo selecionado. A partir de agora, o leitor precisará informar a senha cadastrada para visualizar seu conteúdo.
         </p>
@@ -183,13 +186,13 @@ export function renderPdfLock(container: HTMLElement) {
             Baixar PDF Protegido
           </button>
           
-          <button class="btn-back" id="btn-pdflock-another" style="height: 42px; padding: 0 18px; font-size: 0.9rem;">
+          <button class="btn-secondary" id="btn-pdflock-another">
             Bloquear Outro
           </button>
         </div>
 
-        <div style="margin-top: 18px; padding-top: 14px; border-top: 1px dashed rgba(34, 197, 94, 0.3);">
-          <a href="#/pdf/desbloquear" style="font-size: 0.85rem; color: #22c55e; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+        <div style="margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--status-success);">
+          <a href="#/pdf/desbloquear" style="font-size: 0.85rem; color: var(--status-success); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
             <span>Quer testar a senha? Ir para o Desbloqueador de PDF</span>
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
           </a>
@@ -197,10 +200,17 @@ export function renderPdfLock(container: HTMLElement) {
       </div>
 
     </div>
+  </div>
   `;
 
+  bindToolHeader(container, {
+    toolId: 'pdf-lock',
+    backBtnSelector: '#btn-back-pdflock',
+    favBtnSelector: '#btn-fav-pdflock',
+    fallbackHash: '#/',
+  });
+
   // Selectors
-  const btnBack = container.querySelector('#btn-back-pdflock') as HTMLButtonElement;
   const dropzone = container.querySelector('#pdflock-dropzone') as HTMLDivElement;
   const fileInput = container.querySelector('#pdflock-file-input') as HTMLInputElement;
 
@@ -235,9 +245,6 @@ export function renderPdfLock(container: HTMLElement) {
   const resultBox = container.querySelector('#pdflock-result-box') as HTMLDivElement;
   const btnDownload = container.querySelector('#btn-pdflock-download') as HTMLButtonElement;
   const btnAnother = container.querySelector('#btn-pdflock-another') as HTMLButtonElement;
-
-  // Back button
-  btnBack.addEventListener('click', () => { window.location.hash = ''; });
 
   function resetState() {
     selectedFile = null;
@@ -294,7 +301,7 @@ export function renderPdfLock(container: HTMLElement) {
 
   async function handleFile(file: File) {
     if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-      alert('Por favor, selecione um arquivo no formato PDF.');
+      showToast('Por favor, selecione um arquivo no formato PDF.', 'error');
       return;
     }
 
@@ -325,7 +332,7 @@ export function renderPdfLock(container: HTMLElement) {
   function toggleInputType(input: HTMLInputElement, btn: HTMLButtonElement) {
     if (input.type === 'password') {
       input.type = 'text';
-      btn.style.color = 'var(--text-primary)';
+      btn.style.color = 'var(--text-main)';
     } else {
       input.type = 'password';
       btn.style.color = 'var(--text-secondary)';
@@ -395,13 +402,13 @@ export function renderPdfLock(container: HTMLElement) {
     const confirm = pwdConfirmInput.value;
 
     if (!pwd) {
-      alert('Por favor, informe uma senha para proteger o documento.');
+      showToast('Por favor, informe uma senha para proteger o documento.', 'warning');
       pwdInput.focus();
       return;
     }
 
     if (pwd !== confirm) {
-      alert('A confirmação da senha não coincide. Por favor, verifique.');
+      showToast('A confirmação da senha não coincide. Por favor, verifique.', 'warning');
       pwdConfirmInput.focus();
       return;
     }
@@ -445,7 +452,7 @@ export function renderPdfLock(container: HTMLElement) {
 
     } catch (err: any) {
       console.error(err);
-      alert('Erro ao criptografar o PDF: ' + (err?.message || 'Arquivo protegido ou incompatível.'));
+      showToast('Erro ao criptografar o PDF: ' + (err?.message || 'Arquivo protegido ou incompatível.'), 'error');
     } finally {
       isProcessing = false;
       btnAction.innerHTML = originalText;

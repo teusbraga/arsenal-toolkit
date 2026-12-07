@@ -1,5 +1,7 @@
 import { OfficeService } from './office.service';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
+import { showToast } from '../../components/Toast';
 
 export function renderExcelToPdf(container: HTMLElement) {
   let selectedFile: File | null = null;
@@ -8,6 +10,7 @@ export function renderExcelToPdf(container: HTMLElement) {
   let isProcessing = false;
 
   container.innerHTML = `
+  <div class="tool-view-wrapper tool-view-wrapper--wide">
     <div class="tool-view-header">
       <div class="tool-header-left">
         <button class="btn-back" id="btn-back-exceltopdf" title="Voltar">
@@ -35,28 +38,28 @@ export function renderExcelToPdf(container: HTMLElement) {
     <div id="exceltopdf-workspace-area" style="display: none;">
       <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 10px; padding: 16px; margin-bottom: 16px;">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
-          <div>
+          <div style="min-width: 0; flex: 1;">
             <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-tertiary); font-weight: 600;">Planilha Carregada</div>
-            <div id="exceltopdf-file-name" style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin: 2px 0;">-</div>
+            <div id="exceltopdf-file-name" style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); word-break: break-all; margin: 2px 0;">-</div>
             <div style="display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap;">
               <span style="background: var(--bg-page); border: 1px solid var(--border-color); padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; color: var(--text-secondary);">
-                Abas: <strong id="exceltopdf-sheets-count" style="color: var(--text-primary);">0</strong>
+                Abas: <strong id="exceltopdf-sheets-count" style="color: var(--text-main);">0</strong>
               </span>
               <span style="background: var(--bg-page); border: 1px solid var(--border-color); padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; color: var(--text-secondary);">
-                Linhas na aba: <strong id="exceltopdf-rows-count" style="color: var(--text-primary);">0</strong>
+                Linhas na aba: <strong id="exceltopdf-rows-count" style="color: var(--text-main);">0</strong>
               </span>
             </div>
           </div>
 
-          <div style="display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap;">
+          <div style="display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; max-width: 100%;">
             <div>
               <label style="font-size: 0.75rem; color: var(--text-tertiary); display: block; margin-bottom: 2px;">Aba para Exportar:</label>
-              <select id="exceltopdf-sheet-select" class="form-input" style="height: 36px; padding: 2px 10px; font-size: 0.85rem;"></select>
+              <select id="exceltopdf-sheet-select" class="form-input" style="height: 36px; padding: 2px 10px; font-size: 0.85rem; max-width: 100%;"></select>
             </div>
 
             <div>
               <label style="font-size: 0.75rem; color: var(--text-tertiary); display: block; margin-bottom: 2px;">Orientação:</label>
-              <select id="exceltopdf-orientation" class="form-input" style="height: 36px; padding: 2px 10px; font-size: 0.85rem;">
+              <select id="exceltopdf-orientation" class="form-input" style="height: 36px; padding: 2px 10px; font-size: 0.85rem; max-width: 100%;">
                 <option value="landscape" selected>Paisagem (Horizontal A4)</option>
                 <option value="portrait">Retrato (Vertical A4)</option>
               </select>
@@ -64,14 +67,14 @@ export function renderExcelToPdf(container: HTMLElement) {
 
             <div>
               <label style="font-size: 0.75rem; color: var(--text-tertiary); display: block; margin-bottom: 2px;">Estilo Visual:</label>
-              <select id="exceltopdf-theme" class="form-input" style="height: 36px; padding: 2px 10px; font-size: 0.85rem;">
+              <select id="exceltopdf-theme" class="form-input" style="height: 36px; padding: 2px 10px; font-size: 0.85rem; max-width: 100%;">
                 <option value="executive" selected>Executivo Zebrado</option>
                 <option value="grid">Grade Completa</option>
                 <option value="minimal">Minimalista</option>
               </select>
             </div>
 
-            <button class="btn-back" id="btn-exceltopdf-reset" style="height: 36px; padding: 0 12px; font-size: 0.85rem;">
+            <button class="btn-secondary btn-sm" id="btn-exceltopdf-reset">
               Trocar Planilha
             </button>
 
@@ -95,9 +98,16 @@ export function renderExcelToPdf(container: HTMLElement) {
         </div>
       </div>
     </div>
+  </div>
   `;
 
-  const btnBack = container.querySelector('#btn-back-exceltopdf') as HTMLButtonElement;
+  bindToolHeader(container, {
+    toolId: 'excel-to-pdf',
+    backBtnSelector: '#btn-back-exceltopdf',
+    favBtnSelector: '#btn-fav-exceltopdf',
+    fallbackHash: '#/',
+  });
+
   const setupArea = container.querySelector('#exceltopdf-setup-area') as HTMLDivElement;
   const workspaceArea = container.querySelector('#exceltopdf-workspace-area') as HTMLDivElement;
   const dropzone = container.querySelector('#exceltopdf-dropzone') as HTMLDivElement;
@@ -114,8 +124,6 @@ export function renderExcelToPdf(container: HTMLElement) {
   const btnReset = container.querySelector('#btn-exceltopdf-reset') as HTMLButtonElement;
   const btnDownload = container.querySelector('#btn-exceltopdf-download') as HTMLButtonElement;
   const tbody = container.querySelector('#exceltopdf-tbody') as HTMLTableSectionElement;
-
-  btnBack.addEventListener('click', () => { window.location.hash = ''; });
 
   btnReset.addEventListener('click', () => {
     selectedFile = null;
@@ -168,7 +176,7 @@ export function renderExcelToPdf(container: HTMLElement) {
       renderSheetPreview();
     } catch (err: any) {
       console.error(err);
-      alert('Não foi possível ler a planilha: ' + (err?.message || 'Formato inválido.'));
+      showToast('Não foi possível ler a planilha: ' + (err?.message || 'Formato inválido.'), 'error');
     }
   }
 
@@ -241,7 +249,7 @@ export function renderExcelToPdf(container: HTMLElement) {
       );
     } catch (err: any) {
       console.error(err);
-      alert('Erro ao converter planilha para PDF: ' + (err?.message || 'Erro inesperado.'));
+      showToast('Erro ao converter planilha para PDF: ' + (err?.message || 'Erro inesperado.'), 'error');
     } finally {
       isProcessing = false;
       btnDownload.innerHTML = origHtml;

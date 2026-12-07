@@ -1,5 +1,7 @@
 import { PdfService } from './pdf.service';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
+import { showToast } from '../../components/Toast';
 
 export function renderPdfToText(container: HTMLElement) {
   let selectedFile: File | null = null;
@@ -14,6 +16,7 @@ export function renderPdfToText(container: HTMLElement) {
   let isExtracting = false;
 
   container.innerHTML = `
+  <div class="tool-view-wrapper tool-view-wrapper--wide">
     <div class="tool-view-header">
       <div class="tool-header-left">
         <button class="btn-back" id="btn-back-pdftotext" title="Voltar">
@@ -40,24 +43,24 @@ export function renderPdfToText(container: HTMLElement) {
       <!-- Metrics Header -->
       <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; margin-bottom: 16px;">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
-          <div>
+          <div style="min-width: 0; flex: 1;">
             <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-tertiary); font-weight: 600;">Documento Processado</div>
-            <div id="pdftotext-file-name" style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin: 2px 0;">-</div>
+            <div id="pdftotext-file-name" style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); word-break: break-all; margin: 2px 0;">-</div>
             
             <div style="display: flex; gap: 12px; margin-top: 8px; flex-wrap: wrap;">
               <span style="background: var(--bg-page); border: 1px solid var(--border-color); padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; color: var(--text-secondary);">
-                Páginas: <strong id="pdftotext-pages-count" style="color: var(--text-primary);">0</strong>
+                Páginas: <strong id="pdftotext-pages-count" style="color: var(--text-main);">0</strong>
               </span>
               <span style="background: var(--bg-page); border: 1px solid var(--border-color); padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; color: var(--text-secondary);">
-                Palavras: <strong id="pdftotext-words-count" style="color: var(--text-primary);">0</strong>
+                Palavras: <strong id="pdftotext-words-count" style="color: var(--text-main);">0</strong>
               </span>
               <span style="background: var(--bg-page); border: 1px solid var(--border-color); padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; color: var(--text-secondary);">
-                Caracteres: <strong id="pdftotext-chars-count" style="color: var(--text-primary);">0</strong>
+                Caracteres: <strong id="pdftotext-chars-count" style="color: var(--text-main);">0</strong>
               </span>
             </div>
           </div>
 
-          <button class="btn-back" id="btn-pdftotext-reset" style="height: 36px; padding: 0 12px; font-size: 0.85rem;">
+          <button class="btn-secondary btn-sm" id="btn-pdftotext-reset">
             Trocar Arquivo
           </button>
         </div>
@@ -67,25 +70,25 @@ export function renderPdfToText(container: HTMLElement) {
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap;">
         
         <!-- Tabs -->
-        <div class="segmented-tabs" style="height: 36px; padding: 2px;">
+        <div class="segmented-tabs" style="max-width: 100%; padding: 2px;">
           <button class="tab-btn active" id="tab-pdftotext-md">Markdown (.md)</button>
           <button class="tab-btn" id="tab-pdftotext-txt">Texto Puro (.txt)</button>
         </div>
 
         <!-- Action Buttons -->
         <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-          <button class="btn-back" id="btn-pdftotext-copy" style="height: 36px; padding: 0 12px; font-size: 0.85rem;">
-            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <button class="btn-secondary btn-sm" id="btn-pdftotext-copy">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
             Copiar Conteúdo
           </button>
 
-          <button class="btn-back" id="btn-pdftotext-ai" style="height: 36px; padding: 0 12px; font-size: 0.85rem; border-color: #8b5cf6; color: #8b5cf6;" title="Copia o texto pré-formatado com prompt para colar no ChatGPT, Claude ou Gemini">
-            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;"><path d="M12 2v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="M2 12h4"/><path d="m4.93 19.07 2.83-2.83"/><path d="M12 22v-4"/><path d="m19.07 19.07-2.83-2.83"/><path d="M22 12h-4"/><path d="m19.07 4.93-2.83 2.83"/></svg>
+          <button class="btn-secondary btn-sm" id="btn-pdftotext-ai" style="border-color: #8b5cf6; color: #8b5cf6;" title="Copia o texto pré-formatado com prompt para colar no ChatGPT, Claude ou Gemini">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="M2 12h4"/><path d="m4.93 19.07 2.83-2.83"/><path d="M12 22v-4"/><path d="m19.07 19.07-2.83-2.83"/><path d="M22 12h-4"/><path d="m19.07 4.93-2.83 2.83"/></svg>
             Copiar p/ IA (Prompt)
           </button>
 
           <button class="btn-primary" id="btn-pdftotext-download" style="height: 36px; padding: 0 14px; font-size: 0.85rem; width: auto;">
-            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             Baixar Arquivo
           </button>
         </div>
@@ -94,13 +97,20 @@ export function renderPdfToText(container: HTMLElement) {
 
       <!-- Preview Textarea -->
       <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; margin-bottom: 20px;">
-        <textarea id="pdftotext-textarea" class="form-input" style="height: 480px; width: 100%; font-family: 'Consolas', 'Courier New', monospace; font-size: 0.85rem; line-height: 1.6; resize: vertical; white-space: pre-wrap;" placeholder="O texto extraído aparecerá aqui..."></textarea>
+        <textarea id="pdftotext-textarea" class="form-input" style="height: 480px; width: 100%; font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.6; resize: vertical; white-space: pre-wrap;" placeholder="O texto extraído aparecerá aqui..."></textarea>
       </div>
 
     </div>
+  </div>
   `;
 
-  const btnBack = container.querySelector('#btn-back-pdftotext') as HTMLButtonElement;
+  bindToolHeader(container, {
+    toolId: 'pdf-to-text',
+    backBtnSelector: '#btn-back-pdftotext',
+    favBtnSelector: '#btn-fav-pdftotext',
+    fallbackHash: '#/',
+  });
+
   const dropzone = container.querySelector('#pdftotext-dropzone') as HTMLDivElement;
   const fileInput = container.querySelector('#pdftotext-file-input') as HTMLInputElement;
 
@@ -121,8 +131,6 @@ export function renderPdfToText(container: HTMLElement) {
   const btnReset = container.querySelector('#btn-pdftotext-reset') as HTMLButtonElement;
 
   const textarea = container.querySelector('#pdftotext-textarea') as HTMLTextAreaElement;
-
-  btnBack.addEventListener('click', () => { window.location.hash = ''; });
 
   btnReset.addEventListener('click', () => {
     setupArea.style.display = 'block';
@@ -150,7 +158,7 @@ export function renderPdfToText(container: HTMLElement) {
 
   async function handleFile(file: File) {
     if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-      alert('Por favor, selecione um arquivo no formato PDF.');
+      showToast('Por favor, selecione um arquivo no formato PDF.', 'error');
       return;
     }
 
@@ -229,13 +237,13 @@ export function renderPdfToText(container: HTMLElement) {
       await navigator.clipboard.writeText(content);
       const originalText = btnCopy.innerHTML;
       btnCopy.innerHTML = 'Copiado!';
-      btnCopy.style.color = '#22c55e';
+      btnCopy.style.color = 'var(--status-success)';
       setTimeout(() => {
         btnCopy.innerHTML = originalText;
         btnCopy.style.color = '';
       }, 1800);
     } catch {
-      alert('Falha ao copiar para a área de transferência.');
+      showToast('Falha ao copiar para a área de transferência.', 'error');
     }
   });
 
@@ -250,13 +258,13 @@ export function renderPdfToText(container: HTMLElement) {
       await navigator.clipboard.writeText(aiPrompt);
       const originalText = btnAi.innerHTML;
       btnAi.innerHTML = 'Copiado c/ Prompt!';
-      btnAi.style.color = '#22c55e';
+      btnAi.style.color = 'var(--status-success)';
       setTimeout(() => {
         btnAi.innerHTML = originalText;
         btnAi.style.color = '#8b5cf6';
       }, 2000);
     } catch {
-      alert('Falha ao copiar para a área de transferência.');
+      showToast('Falha ao copiar para a área de transferência.', 'error');
     }
   });
 

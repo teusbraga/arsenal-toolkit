@@ -1,5 +1,7 @@
 import { PdfService } from './pdf.service';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
+import { showToast } from '../../components/Toast';
 
 export function renderPdfExtract(container: HTMLElement) {
   let loadedBuffer: ArrayBuffer | null = null;
@@ -10,6 +12,7 @@ export function renderPdfExtract(container: HTMLElement) {
   let exportMode: 'merge' | 'zip' = 'merge';
 
   container.innerHTML = `
+  <div class="tool-view-wrapper tool-view-wrapper--wide">
     <div class="tool-view-header">
       <div class="tool-header-left">
         <button class="btn-back" id="btn-back-pdf-extract" title="Voltar">
@@ -35,9 +38,9 @@ export function renderPdfExtract(container: HTMLElement) {
     </div>
 
     <div id="extract-workspace-area" style="display: none;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px;">
         <span class="form-label" style="margin-bottom: 0;">Selecione as páginas que deseja exportar:</span>
-        <button class="btn-back" id="btn-reset-extract" style="width: auto; padding: 0 12px; font-size: 0.8rem;">Trocar Arquivo</button>
+        <button class="btn-secondary btn-sm" id="btn-reset-extract">Trocar Arquivo</button>
       </div>
 
       <div class="pdf-grid" id="extract-grid-container" style="margin-bottom: 24px;"></div>
@@ -55,9 +58,16 @@ export function renderPdfExtract(container: HTMLElement) {
         Exportar 0 páginas
       </button>
     </div>
+  </div>
   `;
 
-  const btnBack = container.querySelector('#btn-back-pdf-extract') as HTMLButtonElement;
+  bindToolHeader(container, {
+    toolId: 'pdf-extract',
+    backBtnSelector: '#btn-back-pdf-extract',
+    favBtnSelector: '#btn-fav-pdf-extract',
+    fallbackHash: '#/',
+  });
+
   const dropzone = container.querySelector('#extract-dropzone') as HTMLDivElement;
   const fileInput = container.querySelector('#extract-file-input') as HTMLInputElement;
   const progressText = container.querySelector('#extract-progress') as HTMLDivElement;
@@ -71,8 +81,6 @@ export function renderPdfExtract(container: HTMLElement) {
   const btnExecute = container.querySelector('#btn-extract-execute') as HTMLButtonElement;
   
   const modeTabs = container.querySelectorAll('#extract-mode-tabs .tab-btn');
-
-  btnBack.addEventListener('click', () => { window.location.hash = ''; });
   
   btnReset.addEventListener('click', () => {
     setupArea.style.display = 'block';
@@ -121,7 +129,7 @@ export function renderPdfExtract(container: HTMLElement) {
 
   async function handleFile(file: File) {
     if (file.type !== 'application/pdf') {
-      alert('Por favor, selecione um arquivo PDF válido.');
+      showToast('Por favor, selecione um arquivo PDF válido.', 'error');
       return;
     }
     filename = file.name.replace(/\.[^/.]+$/, "");
@@ -143,7 +151,7 @@ export function renderPdfExtract(container: HTMLElement) {
       workspaceArea.style.display = 'block';
     } catch (err) {
       console.error(err);
-      alert('Erro ao carregar o PDF.');
+      showToast('Erro ao carregar o PDF.', 'error');
       dropzone.style.display = 'flex';
       progressText.style.display = 'none';
     }
@@ -240,7 +248,7 @@ export function renderPdfExtract(container: HTMLElement) {
       
     } catch (err) {
       console.error(err);
-      alert('Erro ao exportar páginas.');
+      showToast('Erro ao exportar páginas.', 'error');
     } finally {
       isExtracting = false;
       btnExecute.disabled = false;

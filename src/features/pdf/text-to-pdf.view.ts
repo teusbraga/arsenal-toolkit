@@ -1,5 +1,6 @@
 import { historyManager } from '../../core/history/history.manager';
-import { store } from '../../app/store';
+import { bindToolHeader } from '../../components/ToolHeader';
+import { showToast } from '../../components/Toast';
 
 /**
  * Sanitiza o HTML colado da web:
@@ -68,10 +69,8 @@ function sanitizeWebHtml(html: string): string {
 }
 
 export function renderTextToPdf(container: HTMLElement): void {
-  const state = store.getState();
-  const isFav = state.favorites.includes('text-to-pdf');
-
   container.innerHTML = `
+  <div class="tool-view-wrapper tool-view-wrapper--wide">
     <div class="tool-view-header">
       <div class="tool-header-left">
         <button class="btn-back" id="btn-back-texttopdf" title="Voltar">
@@ -82,8 +81,8 @@ export function renderTextToPdf(container: HTMLElement): void {
           <span style="font-size: 0.8rem; color: var(--text-secondary);">Cole artigos, tabelas ou notas da web e gere seu PDF instantâneo</span>
         </div>
       </div>
-      <button class="btn-favorite ${isFav ? 'active' : ''}" id="btn-fav-texttopdf" title="${isFav ? 'Remover dos Favoritos' : 'Adicionar aos Favoritos'}">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <button class="btn-favorite" id="btn-fav-texttopdf" title="Adicionar aos Favoritos">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
       </button>
     </div>
 
@@ -170,10 +169,16 @@ export function renderTextToPdf(container: HTMLElement): void {
         <span>✨ Dica: Imagens, listas e tabelas coladas são preservadas no PDF</span>
       </div>
     </div>
+  </div>
   `;
 
-  const btnBack = container.querySelector('#btn-back-texttopdf') as HTMLButtonElement;
-  const btnFav = container.querySelector('#btn-fav-texttopdf') as HTMLButtonElement;
+  bindToolHeader(container, {
+    toolId: 'text-to-pdf',
+    backBtnSelector: '#btn-back-texttopdf',
+    favBtnSelector: '#btn-fav-texttopdf',
+    fallbackHash: '#/',
+  });
+
   const editor = container.querySelector('#compiler-editor') as HTMLDivElement;
   const statsEl = container.querySelector('#compiler-stats') as HTMLElement;
   const btnExport = container.querySelector('#btn-export-pdf') as HTMLButtonElement;
@@ -191,19 +196,6 @@ export function renderTextToPdf(container: HTMLElement): void {
   const btnOl = container.querySelector('#btn-ol') as HTMLButtonElement;
   const btnClearFormat = container.querySelector('#btn-clear-format') as HTMLButtonElement;
   const btnClearAll = container.querySelector('#btn-clear-all') as HTMLButtonElement;
-
-  // Navegação
-  btnBack.addEventListener('click', () => { window.location.hash = ''; });
-
-  // Favoritar
-  btnFav.addEventListener('click', () => {
-    store.toggleFavorite('text-to-pdf');
-    const updated = store.getState().favorites.includes('text-to-pdf');
-    btnFav.classList.toggle('active', updated);
-    btnFav.title = updated ? 'Remover dos Favoritos' : 'Adicionar aos Favoritos';
-    const svg = btnFav.querySelector('svg');
-    if (svg) svg.setAttribute('fill', updated ? 'currentColor' : 'none');
-  });
 
   // Atualiza placeholder e contagem de palavras
   function updateStats() {
@@ -270,7 +262,7 @@ export function renderTextToPdf(container: HTMLElement): void {
   btnExport.addEventListener('click', () => {
     const text = editor.innerText.trim();
     if (!text && editor.querySelectorAll('img, table').length === 0) {
-      alert('Por favor, cole ou digite algum conteúdo antes de gerar o PDF.');
+      showToast('Por favor, cole ou digite algum conteúdo antes de gerar o PDF.', 'warning');
       editor.focus();
       return;
     }

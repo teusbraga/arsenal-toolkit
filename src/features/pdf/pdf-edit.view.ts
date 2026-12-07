@@ -2,6 +2,8 @@ import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorker from 'pdfjs-dist/legacy/build/pdf.worker.mjs?url';
 import { PdfService, PdfEditItem } from './pdf.service';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
+import { showToast } from '../../components/Toast';
 
 // Inicializa o worker do PDF.js
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
@@ -200,6 +202,7 @@ export function renderPdfEdit(container: HTMLElement) {
   let sigLastX = 0, sigLastY = 0;
 
   container.innerHTML = `
+  <div class="tool-view-wrapper tool-view-wrapper--wide">
     <style>
       #pdf-edit-wrapper ::selection {
         background: rgba(37, 99, 235, 0.35);
@@ -226,7 +229,7 @@ export function renderPdfEdit(container: HTMLElement) {
         left: 0;
         background: #2563eb;
         color: #ffffff;
-        font-size: 10px;
+        font-size: 12px;
         font-family: sans-serif;
         font-weight: 600;
         padding: 2px 6px;
@@ -283,13 +286,13 @@ export function renderPdfEdit(container: HTMLElement) {
         
         <!-- Navegação de Páginas -->
         <div style="display: flex; gap: 8px; align-items: center;">
-          <button class="btn-back" id="btn-edit-prev" style="width: 34px; height: 34px; padding: 0;">&lt;</button>
+          <button class="btn-secondary btn-icon-sm" id="btn-edit-prev" title="Página Anterior">&lt;</button>
           <span style="font-size: 0.85rem; white-space: nowrap; font-weight: 500;">Pág <span id="pdf-edit-page-num">1</span> de <span id="pdf-edit-page-total">1</span></span>
-          <button class="btn-back" id="btn-edit-next" style="width: 34px; height: 34px; padding: 0;">&gt;</button>
+          <button class="btn-secondary btn-icon-sm" id="btn-edit-next" title="Próxima Página">&gt;</button>
         </div>
 
         <!-- Seletor de Ferramentas -->
-        <div class="segmented-tabs" id="pdf-edit-tools" style="background: var(--bg-page); border: 1px solid var(--border-color); flex-wrap: wrap; padding: 2px;">
+        <div class="segmented-tabs" id="pdf-edit-tools" style="background: var(--bg-page); border: 1px solid var(--border-color); flex-wrap: wrap; max-width: 100%; padding: 2px;">
           
           <button class="tab-btn active" data-tool="move" title="Mover / Selecionar & Editar Texto Fiel">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 3 7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/><path d="m13 13 6 6"/></svg>
@@ -333,16 +336,16 @@ export function renderPdfEdit(container: HTMLElement) {
           <span style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 500;">Fundo:</span>
           <button id="btn-corretivo-swatch" class="corretivo-color-chip" style="background: #ffffff;"></button>
           <input type="color" id="input-corretivo-color" value="#ffffff" style="display: none;" />
-          <span id="label-corretivo-hex" style="font-size: 0.75rem; font-family: monospace; font-weight: 600; color: var(--text-primary);">#FFFFFF</span>
-          <button id="btn-quick-pipette" title="Capturar cor com conta-gotas agora" style="background: none; border: none; cursor: pointer; padding: 2px; display: flex; align-items: center; color: #2563eb;">
+          <span id="label-corretivo-hex" style="font-size: 0.75rem; font-family: var(--font-mono); font-weight: 600; color: var(--text-main);">#FFFFFF</span>
+          <button id="btn-quick-pipette" title="Capturar cor com conta-gotas agora" style="background: none; border: none; cursor: pointer; padding: 4px; display: flex; align-items: center; color: #2563eb;">
             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1 3 3l-3.8 3.8a2 2 0 0 1-1.4.6H13l-4 4-2-2 4-4v-3.2a2 2 0 0 1 .6-1.4L11 6.8z"/></svg>
           </button>
         </div>
 
         <!-- Ações Direitas -->
-        <div style="display: flex; gap: 8px; align-items: center;">
-          <button class="btn-back" id="btn-convert-all-texts" style="height: 36px; padding: 0 12px; font-size: 0.8rem; border-color: #2563eb; color: #2563eb;" title="Transforma todos os textos desta página em caixas editáveis com fundo correspondente">
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;"><path d="m18 2 4 4-12 12H6v-4L18 2z"/><path d="m14 6 4 4"/></svg>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <button class="btn-secondary btn-sm" id="btn-convert-all-texts" style="border-color: #2563eb; color: #2563eb;" title="Transforma todos os textos desta página em caixas editáveis com fundo correspondente">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4-12 12H6v-4L18 2z"/><path d="m14 6 4 4"/></svg>
             Tornar Textos Editáveis
           </button>
 
@@ -362,41 +365,41 @@ export function renderPdfEdit(container: HTMLElement) {
         </span>
 
         <!-- Tamanho da Fonte -->
-        <div style="display: flex; align-items: center; gap: 3px;">
-          <button class="btn-back" id="btn-font-dec" style="width: 26px; height: 26px; padding: 0; font-weight: bold;" title="Diminuir tamanho">-</button>
+        <div style="display: flex; align-items: center; gap: 4px;">
+          <button class="btn-secondary btn-icon-sm" id="btn-font-dec" style="font-weight: bold;" title="Diminuir tamanho">-</button>
           <span id="label-font-size" style="font-size: 0.8rem; font-weight: 600; min-width: 36px; text-align: center;">14pt</span>
-          <button class="btn-back" id="btn-font-inc" style="width: 26px; height: 26px; padding: 0; font-weight: bold;" title="Aumentar tamanho">+</button>
+          <button class="btn-secondary btn-icon-sm" id="btn-font-inc" style="font-weight: bold;" title="Aumentar tamanho">+</button>
         </div>
 
         <!-- Negrito -->
-        <button class="btn-back" id="btn-font-bold" style="width: 26px; height: 26px; padding: 0; font-weight: 800; font-family: serif;" title="Negrito">B</button>
+        <button class="btn-secondary btn-icon-sm" id="btn-font-bold" style="font-weight: 800; font-family: serif;" title="Negrito">B</button>
 
         <!-- Família da Fonte -->
-        <select id="select-font-family" class="form-input" style="height: 28px; width: auto; font-size: 0.8rem; padding: 0 6px;">
+        <select id="select-font-family" class="form-input" style="height: 32px; width: auto; max-width: 100%; font-size: 0.8rem; padding: 0 8px;">
           <option value="Helvetica, Arial, sans-serif">Helvetica / Arial (Padrão)</option>
           <option value="'Times New Roman', Times, Georgia, serif">Times New Roman (Serif)</option>
           <option value="'Courier New', Courier, monospace">Courier (Mono)</option>
         </select>
 
         <!-- Cor do Texto -->
-        <div style="display: flex; align-items: center; gap: 4px;">
+        <div style="display: flex; align-items: center; gap: 6px;">
           <span style="font-size: 0.75rem; color: var(--text-secondary);">Cor:</span>
-          <input type="color" id="input-text-color" value="#000000" style="width: 24px; height: 24px; padding: 0; border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer; background: none;" title="Mudar cor do texto" />
-          <button class="btn-back" id="btn-text-pipette" style="width: 26px; height: 26px; padding: 0;" title="Conta-gotas para cor deste texto">
+          <input type="color" id="input-text-color" value="#000000" style="width: 28px; height: 28px; padding: 0; border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer; background: none;" title="Mudar cor do texto" />
+          <button class="btn-secondary btn-icon-sm" id="btn-text-pipette" title="Conta-gotas para cor deste texto">
             <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1 3 3l-3.8 3.8a2 2 0 0 1-1.4.6H13l-4 4-2-2 4-4v-3.2a2 2 0 0 1 .6-1.4L11 6.8z"/></svg>
           </button>
         </div>
 
-        <button class="btn-back" id="btn-delete-selected" style="height: 28px; padding: 0 8px; font-size: 0.75rem; color: #ef4444; border-color: #ef4444; margin-left: auto;">
+        <button class="btn-secondary btn-sm btn-danger-outline" id="btn-delete-selected" style="margin-left: auto;">
           Excluir
         </button>
       </div>
 
       <!-- PDF Canvas Container com Camada Fiel e Lupa -->
-      <div style="display: flex; justify-content: center; overflow: auto; background: var(--bg-surface); padding: 16px; border: 1px solid var(--border-color); border-radius: 8px;">
-        <div id="pdf-edit-wrapper" style="position: relative; box-shadow: 0 4px 14px rgba(0,0,0,0.12); user-select: none;">
+      <div id="pdf-edit-stage" style="display: flex; justify-content: center; overflow: auto; background: var(--bg-surface); padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; max-width: 100%;">
+        <div id="pdf-edit-wrapper" style="position: relative; box-shadow: 0 4px 14px rgba(0,0,0,0.12); user-select: none; max-width: 100%;">
           <!-- Canvas Base (Renderização HD do PDF) -->
-          <canvas id="pdf-edit-canvas" style="display: block;"></canvas>
+          <canvas id="pdf-edit-canvas" style="display: block; width: 100%; height: 100%;"></canvas>
           
           <!-- Camada de Texto Fiel (Selecionável e Clicável para Edição Direta) -->
           <div id="pdf-edit-text-layer" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; pointer-events: auto; z-index: 10;"></div>
@@ -411,34 +414,39 @@ export function renderPdfEdit(container: HTMLElement) {
             <div style="position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: rgba(255,255,255,0.85); box-shadow: 0 0 1px #000;"></div>
             <div style="position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,0.85); box-shadow: 0 0 1px #000;"></div>
             <div style="position: absolute; top: 50%; left: 50%; width: 6px; height: 6px; transform: translate(-50%, -50%); border: 1px solid rgba(255,255,255,0.95); box-shadow: 0 0 2px #000;"></div>
-            <div id="pdf-edit-loupe-badge" style="position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.85); color: #fff; font-size: 10px; font-family: monospace; font-weight: bold; padding: 2px 6px; border-radius: 4px; white-space: nowrap; border: 1px solid rgba(255,255,255,0.2);">#FFFFFF</div>
+            <div id="pdf-edit-loupe-badge" style="position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.85); color: #fff; font-size: 12px; font-family: var(--font-mono); font-weight: bold; padding: 2px 6px; border-radius: 4px; white-space: nowrap; border: 1px solid rgba(255,255,255,0.2);">#FFFFFF</div>
           </div>
 
         </div>
       </div>
       
-      <button class="btn-back" id="btn-reset-pdf-edit" style="justify-content: center; height: 40px; font-size: 0.85rem;">
+      <button class="btn-secondary" id="btn-reset-pdf-edit" style="width: 100%;">
         Descartar e Trocar Arquivo
       </button>
 
     </div>
 
-    <!-- Toast de Notificação -->
-    <div id="pdf-edit-toast" style="display: none; position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #ffffff; padding: 8px 18px; border-radius: 999px; font-size: 0.85rem; font-weight: 500; box-shadow: 0 4px 16px rgba(0,0,0,0.3); z-index: 10000; transition: opacity 0.25s ease; opacity: 0; pointer-events: none;"></div>
-
     <!-- Signature Modal -->
-    <div id="pdf-sig-modal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
-      <div style="background:var(--bg-surface); padding:24px; border-radius:8px; width:90%; max-width:500px;">
+    <div id="pdf-sig-modal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center; padding: 16px;">
+      <div style="background:var(--bg-surface); padding:24px; border-radius:8px; width:100%; max-width:500px;">
         <h3 style="margin-top:0;">Assinar Documento</h3>
         <canvas id="pdf-sig-canvas" width="400" height="200" style="border:1px solid var(--border-color); background:#fff; width:100%; touch-action:none; border-radius:4px; cursor:crosshair;"></canvas>
-        <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:16px;">
-          <button class="btn-back" id="btn-sig-clear">Limpar</button>
-          <button class="btn-back" id="btn-sig-cancel">Cancelar</button>
-          <button class="btn-primary" id="btn-sig-save">Inserir Assinatura</button>
+        <div style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap; margin-top:16px;">
+          <button class="btn-secondary" id="btn-sig-clear">Limpar</button>
+          <button class="btn-secondary" id="btn-sig-cancel">Cancelar</button>
+          <button class="btn-primary" id="btn-sig-save" style="width:auto; padding: 0 18px;">Inserir Assinatura</button>
         </div>
       </div>
     </div>
+  </div>
   `;
+
+  bindToolHeader(container, {
+    toolId: 'pdf-edit',
+    backBtnSelector: '#btn-back-pdf-edit',
+    favBtnSelector: '#btn-fav-pdf-edit',
+    fallbackHash: '#/',
+  });
 
   // --- Elementos de UI ---
   const setupArea = container.querySelector('#pdf-edit-setup-area') as HTMLDivElement;
@@ -446,6 +454,7 @@ export function renderPdfEdit(container: HTMLElement) {
   const dropzone = container.querySelector('#pdf-edit-dropzone') as HTMLDivElement;
   const fileInput = container.querySelector('#pdf-edit-file-input') as HTMLInputElement;
   const imgInput = container.querySelector('#pdf-edit-img-input') as HTMLInputElement;
+  const stageEl = container.querySelector('#pdf-edit-stage') as HTMLDivElement;
   
   const canvas = container.querySelector('#pdf-edit-canvas') as HTMLCanvasElement;
   const textLayer = container.querySelector('#pdf-edit-text-layer') as HTMLDivElement;
@@ -456,7 +465,6 @@ export function renderPdfEdit(container: HTMLElement) {
   const loupeEl = container.querySelector('#pdf-edit-loupe') as HTMLDivElement;
   const loupeCanvas = container.querySelector('#pdf-edit-loupe-canvas') as HTMLCanvasElement;
   const loupeBadge = container.querySelector('#pdf-edit-loupe-badge') as HTMLDivElement;
-  const toastEl = container.querySelector('#pdf-edit-toast') as HTMLDivElement;
 
   // Corretivo Color Swatches
   const btnCorretivoSwatch = container.querySelector('#btn-corretivo-swatch') as HTMLButtonElement;
@@ -491,20 +499,39 @@ export function renderPdfEdit(container: HTMLElement) {
   const toolBtns = container.querySelectorAll('#pdf-edit-tools .tab-btn');
   const btnExecute = container.querySelector('#btn-pdf-edit-execute') as HTMLButtonElement;
   const btnReset = container.querySelector('#btn-reset-pdf-edit') as HTMLButtonElement;
-  const btnBack = container.querySelector('#btn-back-pdf-edit') as HTMLButtonElement;
 
   workspaceArea.style.display = 'none';
-  btnBack.addEventListener('click', () => { window.location.hash = ''; });
 
-  function showToast(msg: string) {
-    toastEl.innerText = msg;
-    toastEl.style.display = 'block';
-    toastEl.style.opacity = '1';
-    setTimeout(() => {
-      toastEl.style.opacity = '0';
-      setTimeout(() => { toastEl.style.display = 'none'; }, 250);
-    }, 2400);
+  let lastViewportW = 0;
+  let lastViewportH = 0;
+
+  function fitWrapperToViewport(): number {
+    if (!lastViewportW || !lastViewportH) return canvas.height;
+    const availableW = Math.max(240, (stageEl?.clientWidth || container.clientWidth || lastViewportW) - 24);
+    const displayScale = Math.min(1, availableW / lastViewportW);
+    const displayW = Math.round(lastViewportW * displayScale);
+    const displayH = Math.round(lastViewportH * displayScale);
+    wrapper.style.width = `${displayW}px`;
+    wrapper.style.height = `${displayH}px`;
+    return displayH;
   }
+
+  function getDisplayHeight(): number {
+    return wrapper.clientHeight || parseFloat(wrapper.style.height) || canvas.height || 1;
+  }
+
+  const handleResize = () => {
+    if (!wrapper.isConnected) {
+      window.removeEventListener('resize', handleResize);
+      return;
+    }
+    if (lastViewportW && lastViewportH && workspaceArea.style.display !== 'none') {
+      fitWrapperToViewport();
+      renderTextLayer(currentPage);
+      renderOverlayItems(currentPage);
+    }
+  };
+  window.addEventListener('resize', handleResize);
 
   function setCorretivoColor(hex: string) {
     activeCorretivoColor = hex.toUpperCase();
@@ -547,18 +574,24 @@ export function renderPdfEdit(container: HTMLElement) {
       overlay.style.pointerEvents = 'none';
       textLayer.style.pointerEvents = 'none';
       wrapper.style.cursor = 'crosshair';
+      wrapper.style.touchAction = 'none';
+      overlay.style.touchAction = 'none';
       loupeEl.style.display = 'none';
     } else if (currentTool === 'move') {
       overlay.style.pointerEvents = 'auto';
       textLayer.style.pointerEvents = 'auto';
       overlay.style.cursor = 'default';
       wrapper.style.cursor = 'default';
+      wrapper.style.touchAction = 'pan-y';
+      overlay.style.touchAction = 'pan-y';
       loupeEl.style.display = 'none';
     } else if (currentTool === 'text') {
       overlay.style.pointerEvents = 'auto';
       textLayer.style.pointerEvents = 'none';
       overlay.style.cursor = 'text';
       wrapper.style.cursor = 'text';
+      wrapper.style.touchAction = 'pan-y';
+      overlay.style.touchAction = 'pan-y';
       loupeEl.style.display = 'none';
     } else {
       // Retângulos e tarjas
@@ -566,6 +599,8 @@ export function renderPdfEdit(container: HTMLElement) {
       textLayer.style.pointerEvents = 'none';
       overlay.style.cursor = 'crosshair';
       wrapper.style.cursor = 'crosshair';
+      wrapper.style.touchAction = 'none';
+      overlay.style.touchAction = 'none';
       loupeEl.style.display = 'none';
     }
 
@@ -606,7 +641,8 @@ export function renderPdfEdit(container: HTMLElement) {
 
   async function handleFile(file: File) {
     if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-      return alert('Selecione um arquivo PDF válido.');
+      showToast('Selecione um arquivo PDF válido.', 'error');
+      return;
     }
     selectedFile = file;
     loadedBuffer = await PdfService.readFileAsArrayBuffer(file);
@@ -637,8 +673,9 @@ export function renderPdfEdit(container: HTMLElement) {
     
     canvas.width = viewport.width;
     canvas.height = viewport.height;
-    wrapper.style.width = `${viewport.width}px`;
-    wrapper.style.height = `${viewport.height}px`;
+    lastViewportW = viewport.width;
+    lastViewportH = viewport.height;
+    fitWrapperToViewport();
     
     const context = canvas.getContext('2d');
     if (context) {
@@ -788,7 +825,7 @@ export function renderPdfEdit(container: HTMLElement) {
       el.style.top = `${line.yRatio * 100}%`;
       el.style.width = `${line.wRatio * 100}%`;
       el.style.height = `${line.hRatio * 100}%`;
-      el.style.fontSize = `${line.fontSizeRatio * canvas.height}px`;
+      el.style.fontSize = `${line.fontSizeRatio * getDisplayHeight()}px`;
       el.style.fontFamily = line.fontFace;
       if (line.isBold) el.style.fontWeight = 'bold';
       if (line.isItalic) el.style.fontStyle = 'italic';
@@ -882,15 +919,15 @@ export function renderPdfEdit(container: HTMLElement) {
   btnNext.addEventListener('click', async () => { if (currentPage < totalPages) await renderPage(++currentPage); });
 
   // --- LÓGICA DO CONTA-GOTAS (EYEDROPPER & LOUPE) ---
-  wrapper.addEventListener('mousemove', (e) => {
+  function updateLoupeAt(clientX: number, clientY: number) {
     if (currentTool !== 'eyedropper') {
       loupeEl.style.display = 'none';
       return;
     }
 
     const rect = wrapper.getBoundingClientRect();
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
+    const mouseX = clientX - rect.left;
+    const mouseY = clientY - rect.top;
 
     if (mouseX < 0 || mouseX > rect.width || mouseY < 0 || mouseY > rect.height) {
       loupeEl.style.display = 'none';
@@ -903,11 +940,11 @@ export function renderPdfEdit(container: HTMLElement) {
     let posY = mouseY + 14;
     if (posX + 120 > rect.width) posX = mouseX - 126;
     if (posY + 120 > rect.height) posY = mouseY - 126;
-    loupeEl.style.left = `${posX}px`;
-    loupeEl.style.top = `${posY}px`;
+    loupeEl.style.left = `${Math.max(4, posX)}px`;
+    loupeEl.style.top = `${Math.max(4, posY)}px`;
 
-    const canvasX = Math.floor(mouseX * (canvas.width / rect.width));
-    const canvasY = Math.floor(mouseY * (canvas.height / rect.height));
+    const canvasX = Math.max(0, Math.min(canvas.width - 1, Math.floor(mouseX * (canvas.width / rect.width))));
+    const canvasY = Math.max(0, Math.min(canvas.height - 1, Math.floor(mouseY * (canvas.height / rect.height))));
 
     const cropSize = 16;
     const half = cropSize / 2;
@@ -928,21 +965,39 @@ export function renderPdfEdit(container: HTMLElement) {
       loupeBadge.innerText = hex;
       loupeEl.style.borderColor = hex;
     }
+  }
+
+  wrapper.addEventListener('pointerdown', (e) => {
+    if (currentTool !== 'eyedropper') return;
+    try { wrapper.setPointerCapture(e.pointerId); } catch {}
+    updateLoupeAt(e.clientX, e.clientY);
   });
 
-  wrapper.addEventListener('mouseleave', () => {
+  wrapper.addEventListener('pointermove', (e) => {
+    updateLoupeAt(e.clientX, e.clientY);
+  });
+
+  wrapper.addEventListener('pointerleave', () => {
     if (currentTool === 'eyedropper') loupeEl.style.display = 'none';
   });
 
-  wrapper.addEventListener('click', (e) => {
+  wrapper.addEventListener('pointercancel', () => {
+    loupeEl.style.display = 'none';
+  });
+
+  wrapper.addEventListener('pointerup', (e) => {
     if (currentTool !== 'eyedropper') return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    try { wrapper.releasePointerCapture(e.pointerId); } catch {}
+    loupeEl.style.display = 'none';
+
     const rect = canvas.getBoundingClientRect();
     const mouseX = e.clientX - rect.left;
     const mouseY = e.clientY - rect.top;
     if (mouseX < 0 || mouseX > rect.width || mouseY < 0 || mouseY > rect.height) return;
 
-    const canvasX = Math.floor(mouseX * (canvas.width / rect.width));
-    const canvasY = Math.floor(mouseY * (canvas.height / rect.height));
+    const canvasX = Math.max(0, Math.min(canvas.width - 1, Math.floor(mouseX * (canvas.width / rect.width))));
+    const canvasY = Math.max(0, Math.min(canvas.height - 1, Math.floor(mouseY * (canvas.height / rect.height))));
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -951,7 +1006,7 @@ export function renderPdfEdit(container: HTMLElement) {
 
     if (eyedropperTarget === 'corretivo') {
       setCorretivoColor(hex);
-      showToast(`Cor capturada: ${hex} (definida no Corretivo)`);
+      showToast(`Cor capturada: ${hex} (definida no Corretivo)`, 'success');
       selectTool('rect_white');
     } else if (eyedropperTarget === 'text') {
       if (selectedItemId) {
@@ -960,7 +1015,7 @@ export function renderPdfEdit(container: HTMLElement) {
           item.color = hex;
           inputTextColor.value = hex;
           renderOverlayItems(currentPage);
-          showToast(`Cor capturada: ${hex} (aplicada ao Texto)`);
+          showToast(`Cor capturada: ${hex} (aplicada ao Texto)`, 'success');
         }
       }
       selectTool('move');
@@ -1151,7 +1206,10 @@ export function renderPdfEdit(container: HTMLElement) {
     if (px) {
       for (let i = 3; i < px.length; i += 4) { if (px[i] !== 0) { isEmpty = false; break; } }
     }
-    if (isEmpty) return alert('Assinatura vazia.');
+    if (isEmpty) {
+      showToast('Assinatura vazia.', 'warning');
+      return;
+    }
 
     if (!pagesEdits[currentPage]) pagesEdits[currentPage] = [];
     pagesEdits[currentPage].push({
@@ -1171,11 +1229,13 @@ export function renderPdfEdit(container: HTMLElement) {
   });
 
   // --- Desenho e Edição de Itens no Overlay ---
-  overlay.addEventListener('mousedown', (e) => {
+  overlay.addEventListener('pointerdown', (e) => {
     if ((e.target as HTMLElement).closest('.pdf-edit-item')) return;
-    
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+
     if (currentTool === 'rect_white' || currentTool === 'rect_black') {
       isDrawing = true;
+      try { overlay.setPointerCapture(e.pointerId); } catch {}
       const rect = overlay.getBoundingClientRect();
       startX = e.clientX - rect.left;
       startY = e.clientY - rect.top;
@@ -1196,7 +1256,8 @@ export function renderPdfEdit(container: HTMLElement) {
     }
   });
 
-  overlay.addEventListener('mousemove', (e) => {
+  overlay.addEventListener('pointermove', (e) => {
+    if (!isDrawing && !isDraggingItem && !isResizingItem) return;
     const rect = overlay.getBoundingClientRect();
     const currentX = e.clientX - rect.left;
     const currentY = e.clientY - rect.top;
@@ -1243,11 +1304,19 @@ export function renderPdfEdit(container: HTMLElement) {
     }
   });
 
-  window.addEventListener('mouseup', () => {
-    if (isDrawing) { isDrawing = false; currentDrawingId = null; return; }
-    if (isDraggingItem) { isDraggingItem = false; dragItemId = null; return; }
-    if (isResizingItem) { isResizingItem = false; resizeItemId = null; return; }
-  });
+  const endPointerInteraction = () => {
+    if (!overlay.isConnected) {
+      window.removeEventListener('pointerup', endPointerInteraction);
+      window.removeEventListener('pointercancel', endPointerInteraction);
+      return;
+    }
+    if (isDrawing) { isDrawing = false; currentDrawingId = null; }
+    if (isDraggingItem) { isDraggingItem = false; dragItemId = null; }
+    if (isResizingItem) { isResizingItem = false; resizeItemId = null; }
+  };
+
+  window.addEventListener('pointerup', endPointerInteraction);
+  window.addEventListener('pointercancel', endPointerInteraction);
 
   overlay.addEventListener('click', (e) => {
     if ((e.target as HTMLElement).closest('.pdf-edit-item')) return;
@@ -1306,8 +1375,11 @@ export function renderPdfEdit(container: HTMLElement) {
 
       if (currentTool === 'move') {
         el.style.cursor = 'move';
-        el.addEventListener('mousedown', (e) => {
+        el.style.touchAction = 'none';
+        el.addEventListener('pointerdown', (e) => {
           if ((e.target as HTMLElement).classList.contains('resize-handle') || (e.target as HTMLElement).classList.contains('del-btn')) return;
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          if (item.type === 'text' && document.activeElement === (e.target as HTMLElement)) return;
           isDraggingItem = true;
           dragItemId = item.id;
           selectedItemId = item.id;
@@ -1315,6 +1387,7 @@ export function renderPdfEdit(container: HTMLElement) {
           const rect = overlay.getBoundingClientRect();
           dragOffsetX = (e.clientX - rect.left) - (item.xRatio * rect.width);
           dragOffsetY = (e.clientY - rect.top) - (item.yRatio * rect.height);
+          try { overlay.setPointerCapture(e.pointerId); } catch {}
           e.stopPropagation();
         });
       }
@@ -1336,7 +1409,7 @@ export function renderPdfEdit(container: HTMLElement) {
         }
       } else if (item.type === 'text') {
         el.style.color = item.color;
-        el.style.fontSize = `${(item.fontSizeRatio || 0.02) * (canvas.height / 1.5) * 1.5}px`;
+        el.style.fontSize = `${(item.fontSizeRatio || 0.02) * getDisplayHeight()}px`;
         el.style.whiteSpace = 'nowrap';
         el.style.fontFamily = item.fontFamily || 'Helvetica, Arial, sans-serif';
         if (item.weight === 'bold') el.style.fontWeight = 'bold';
@@ -1374,8 +1447,8 @@ export function renderPdfEdit(container: HTMLElement) {
         delBtn.style.color = 'white';
         delBtn.style.border = 'none';
         delBtn.style.borderRadius = '50%';
-        delBtn.style.width = '20px';
-        delBtn.style.height = '20px';
+        delBtn.style.width = '24px';
+        delBtn.style.height = '24px';
         delBtn.style.cursor = 'pointer';
         delBtn.style.display = 'flex';
         delBtn.style.alignItems = 'center';
@@ -1402,18 +1475,21 @@ export function renderPdfEdit(container: HTMLElement) {
           const resizer = document.createElement('div');
           resizer.classList.add('resize-handle');
           resizer.style.position = 'absolute';
-          resizer.style.right = '-5px';
-          resizer.style.bottom = '-5px';
-          resizer.style.width = '10px';
-          resizer.style.height = '10px';
+          resizer.style.right = '-7px';
+          resizer.style.bottom = '-7px';
+          resizer.style.width = '14px';
+          resizer.style.height = '14px';
           resizer.style.background = '#2563eb';
           resizer.style.cursor = 'se-resize';
           resizer.style.borderRadius = '50%';
+          resizer.style.touchAction = 'none';
           
-          resizer.addEventListener('mousedown', (e) => {
+          resizer.addEventListener('pointerdown', (e) => {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
             e.stopPropagation();
             isResizingItem = true;
             resizeItemId = item.id;
+            try { overlay.setPointerCapture(e.pointerId); } catch {}
           });
           el.appendChild(resizer);
         }
@@ -1506,11 +1582,11 @@ export function renderPdfEdit(container: HTMLElement) {
       URL.revokeObjectURL(url);
       
       historyManager.record('pdf-edit', 'pdf', 'Editor Visual & Fiel', selectedFile.name, 'PDF editado salvo com sucesso', {});
-      showToast('PDF editado com sucesso e baixado!');
+      showToast('PDF editado com sucesso e baixado!', 'success');
       
     } catch (err) {
       console.error(err);
-      alert('Erro ao aplicar edições no PDF.');
+      showToast('Erro ao aplicar edições no PDF.', 'error');
     } finally {
       isProcessing = false;
       btnExecute.disabled = false;

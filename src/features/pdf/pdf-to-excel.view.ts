@@ -1,6 +1,8 @@
 import { PdfService } from './pdf.service';
 import { OfficeService } from './office.service';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
+import { showToast } from '../../components/Toast';
 
 export function renderPdfToExcel(container: HTMLElement) {
   let selectedFile: File | null = null;
@@ -18,6 +20,7 @@ export function renderPdfToExcel(container: HTMLElement) {
   let isExtracting = false;
 
   container.innerHTML = `
+  <div class="tool-view-wrapper tool-view-wrapper--wide">
     <div class="tool-view-header">
       <div class="tool-header-left">
         <button class="btn-back" id="btn-back-pdftoexcel" title="Voltar">
@@ -44,27 +47,27 @@ export function renderPdfToExcel(container: HTMLElement) {
       <!-- Metrics & Controls Header -->
       <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; margin-bottom: 16px;">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
-          <div>
+          <div style="min-width: 0; flex: 1;">
             <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-tertiary); font-weight: 600;">Relatório Extraído</div>
-            <div id="pdftoexcel-file-name" style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin: 2px 0;">-</div>
+            <div id="pdftoexcel-file-name" style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); word-break: break-all; margin: 2px 0;">-</div>
             
             <div style="display: flex; gap: 12px; margin-top: 8px; flex-wrap: wrap;">
               <span style="background: var(--bg-page); border: 1px solid var(--border-color); padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; color: var(--text-secondary);">
-                Linhas: <strong id="pdftoexcel-rows-count" style="color: var(--text-primary);">0</strong>
+                Linhas: <strong id="pdftoexcel-rows-count" style="color: var(--text-main);">0</strong>
               </span>
               <span style="background: var(--bg-page); border: 1px solid var(--border-color); padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; color: var(--text-secondary);">
-                Colunas detectadas: <strong id="pdftoexcel-cols-count" style="color: var(--text-primary);">0</strong>
+                Colunas detectadas: <strong id="pdftoexcel-cols-count" style="color: var(--text-main);">0</strong>
               </span>
               <span style="background: var(--bg-page); border: 1px solid var(--border-color); padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; color: var(--text-secondary);">
-                Páginas: <strong id="pdftoexcel-pages-count" style="color: var(--text-primary);">0</strong>
+                Páginas: <strong id="pdftoexcel-pages-count" style="color: var(--text-main);">0</strong>
               </span>
             </div>
           </div>
 
-          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; max-width: 100%;">
             <div>
               <label style="font-size: 0.75rem; color: var(--text-tertiary); display: block; margin-bottom: 2px;">Modo Excel (.XLSX):</label>
-              <select id="pdftoexcel-xlsx-mode" class="form-input" style="height: 34px; padding: 2px 8px; font-size: 0.8rem;">
+              <select id="pdftoexcel-xlsx-mode" class="form-input" style="height: 36px; padding: 2px 8px; font-size: 0.8rem; max-width: 100%;">
                 <option value="consolidated" selected>1 Aba Consolidada</option>
                 <option value="per-page">1 Aba por Página do PDF</option>
               </select>
@@ -72,7 +75,7 @@ export function renderPdfToExcel(container: HTMLElement) {
 
             <div>
               <label style="font-size: 0.75rem; color: var(--text-tertiary); display: block; margin-bottom: 2px;">Separador CSV:</label>
-              <select id="pdftoexcel-delim-select" class="form-input" style="height: 34px; padding: 2px 8px; font-size: 0.8rem;">
+              <select id="pdftoexcel-delim-select" class="form-input" style="height: 36px; padding: 2px 8px; font-size: 0.8rem; max-width: 100%;">
                 <option value=";" selected>; (Ponto e Vírgula)</option>
                 <option value=",">, (Vírgula)</option>
               </select>
@@ -80,12 +83,12 @@ export function renderPdfToExcel(container: HTMLElement) {
 
             <div>
               <label style="font-size: 0.75rem; color: var(--text-tertiary); display: block; margin-bottom: 2px;">Prévia:</label>
-              <select id="pdftoexcel-page-select" class="form-input" style="height: 34px; padding: 2px 8px; font-size: 0.8rem;">
+              <select id="pdftoexcel-page-select" class="form-input" style="height: 36px; padding: 2px 8px; font-size: 0.8rem; max-width: 100%;">
                 <option value="0" selected>Todas as páginas</option>
               </select>
             </div>
 
-            <button class="btn-back" id="btn-pdftoexcel-reset" style="height: 34px; padding: 0 12px; font-size: 0.85rem; align-self: flex-end;">
+            <button class="btn-secondary btn-sm" id="btn-pdftoexcel-reset" style="align-self: flex-end;">
               Trocar Arquivo
             </button>
           </div>
@@ -94,36 +97,36 @@ export function renderPdfToExcel(container: HTMLElement) {
 
       <!-- Action Buttons Bar -->
       <div style="display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;">
-        <button class="btn-back" id="btn-pdftoexcel-copy" style="height: 36px; padding: 0 12px; font-size: 0.85rem;">
-          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+        <button class="btn-secondary btn-sm" id="btn-pdftoexcel-copy">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
           Copiar CSV
         </button>
 
-        <button class="btn-back" id="btn-pdftoexcel-download" style="height: 36px; padding: 0 14px; font-size: 0.85rem;">
-          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <button class="btn-secondary btn-sm" id="btn-pdftoexcel-download">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Baixar .CSV
         </button>
 
         <button class="btn-primary" id="btn-pdftoexcel-xlsx" style="height: 36px; padding: 0 16px; font-size: 0.85rem; width: auto; background: #16a34a; border-color: #16a34a;">
-          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 5px;"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
           Baixar Excel (.XLSX)
         </button>
 
         <button class="btn-primary" id="btn-pdftoexcel-open-mini" style="height: 36px; padding: 0 16px; font-size: 0.85rem; width: auto;">
-          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
           Abrir no Mini Excel
         </button>
       </div>
 
       <!-- Table Visual Preview Container -->
       <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; margin-bottom: 20px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
           <span style="font-size: 0.85rem; font-weight: 600;">Pré-visualização da Tabela Extraída</span>
           <span style="font-size: 0.75rem; color: var(--text-tertiary);">Mostrando até 100 primeiras linhas</span>
         </div>
 
         <div style="overflow: auto; max-height: 480px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-page);">
-          <table id="pdftoexcel-table" style="width: 100%; border-collapse: collapse; font-size: 0.82rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+          <table id="pdftoexcel-table" style="width: 100%; border-collapse: collapse; font-size: 0.82rem; font-family: var(--font-sans);">
             <tbody id="pdftoexcel-tbody">
               <!-- Table preview lines injected here -->
             </tbody>
@@ -132,9 +135,16 @@ export function renderPdfToExcel(container: HTMLElement) {
       </div>
 
     </div>
+  </div>
   `;
 
-  const btnBack = container.querySelector('#btn-back-pdftoexcel') as HTMLButtonElement;
+  bindToolHeader(container, {
+    toolId: 'pdf-to-excel',
+    backBtnSelector: '#btn-back-pdftoexcel',
+    favBtnSelector: '#btn-fav-pdftoexcel',
+    fallbackHash: '#/',
+  });
+
   const dropzone = container.querySelector('#pdftoexcel-dropzone') as HTMLDivElement;
   const fileInput = container.querySelector('#pdftoexcel-file-input') as HTMLInputElement;
 
@@ -155,8 +165,6 @@ export function renderPdfToExcel(container: HTMLElement) {
   const btnReset = container.querySelector('#btn-pdftoexcel-reset') as HTMLButtonElement;
 
   const tableBody = container.querySelector('#pdftoexcel-tbody') as HTMLTableSectionElement;
-
-  btnBack.addEventListener('click', () => { window.location.hash = ''; });
 
   btnReset.addEventListener('click', () => {
     setupArea.style.display = 'block';
@@ -185,7 +193,7 @@ export function renderPdfToExcel(container: HTMLElement) {
 
   async function handleFile(file: File) {
     if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-      alert('Por favor, selecione um arquivo no formato PDF.');
+      showToast('Por favor, selecione um arquivo no formato PDF.', 'error');
       return;
     }
 
@@ -294,13 +302,13 @@ export function renderPdfToExcel(container: HTMLElement) {
       await navigator.clipboard.writeText(extractedResult.csv);
       const originalText = btnCopy.innerHTML;
       btnCopy.innerHTML = 'Copiado!';
-      btnCopy.style.color = '#22c55e';
+      btnCopy.style.color = 'var(--status-success)';
       setTimeout(() => {
         btnCopy.innerHTML = originalText;
         btnCopy.style.color = '';
       }, 1800);
     } catch {
-      alert('Falha ao copiar CSV para a área de transferência.');
+      showToast('Falha ao copiar CSV para a área de transferência.', 'error');
     }
   });
 
@@ -342,7 +350,7 @@ export function renderPdfToExcel(container: HTMLElement) {
       URL.revokeObjectURL(url);
     } catch (err: any) {
       console.error(err);
-      alert('Falha ao gerar arquivo .XLSX.');
+      showToast('Falha ao gerar arquivo .XLSX.', 'error');
     } finally {
       btnXlsx.innerHTML = origHtml;
       btnXlsx.disabled = false;
