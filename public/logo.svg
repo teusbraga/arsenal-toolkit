@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#111111"/>
+  <!-- Compasso técnico em formato A (Arsenal PDF) -->
+  <rect x="30" y="6" width="4" height="7" rx="1.5" fill="#FFFFFF"/>
+  <circle cx="32" cy="18" r="5" fill="#FFFFFF"/>
+  <circle cx="32" cy="18" r="2" fill="#111111"/>
+  <!-- Perna esquerda -->
+  <path d="M27.5 21L13 55L18.5 55L30 23.5Z" fill="#FFFFFF"/>
+  <!-- Perna direita com marcações de régua -->
+  <path d="M36.5 21L51 55L45.5 55L34 23.5Z" fill="#FFFFFF"/>
+  <path d="M39.5 31L36.5 32.2M41.5 36L38.5 37.2M43.5 41L40.5 42.2M45.5 46L42.5 47.2" stroke="#111111" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Travessa central com parafuso -->
+  <rect x="20" y="38" width="24" height="4" rx="1" fill="#FFFFFF"/>
+  <rect x="29.5" y="35.5" width="5" height="9" rx="1.5" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
+</svg>

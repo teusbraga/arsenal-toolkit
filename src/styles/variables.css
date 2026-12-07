@@ -3,102 +3,132 @@
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
 
-  /* SOBER GRAY PALETTE (Estritamente Tons de Cinza/Preto/Branco) */
+  /* SOBER TECHNICAL PALETTE (High-Contrast Monochrome Base) */
   --bg-page: #F5F5F5;
   --bg-surface: #FFFFFF;
   --bg-muted: #EEEEEE;
   --bg-subtle: #DDDDDD;
-  --bg-hover: #F5F5F5;
+  --bg-hover: #EFEFEF;
+  --bg-surface-hover: var(--bg-hover);
 
   --border-color: #DDDDDD;
   --border-subtle: #EEEEEE;
   --border-focus: #111111;
 
   --text-main: #111111;
+  --text-primary: var(--text-main);
   --text-secondary: #555555;
-  --text-tertiary: #888888;
+  --text-tertiary: #666666; /* >= 4.5:1 on #FFFFFF & #F5F5F5 */
 
   --btn-primary-bg: #111111;
   --btn-primary-text: #FFFFFF;
-  --btn-primary-hover: #333333;
+  --btn-primary-hover: #2E2E2E;
 
   --btn-secondary-bg: #EEEEEE;
   --btn-secondary-text: #111111;
-  --btn-secondary-hover: #DDDDDD;
+  --btn-secondary-hover: #E0E0E0;
 
-  /* Status Colors (Grayscale - Preto, Branco e Tons de Cinza estritos) */
-  --status-success: #333333;
-  --status-warning: #666666;
-  --status-danger: #000000;
-  --status-info: #999999;
+  /* Semantic Status Colors (WCAG AA compliant) */
+  --status-success: #15803D;
+  --status-success-bg: rgba(21, 128, 61, 0.10);
+  --status-warning: #B45309;
+  --status-warning-bg: rgba(180, 83, 9, 0.10);
+  --status-danger: #B91C1C;
+  --status-danger-bg: rgba(185, 28, 28, 0.10);
+  --status-info: #1D4ED8;
+  --status-info-bg: rgba(29, 78, 216, 0.10);
 
   /* Shadows (Discretas e Limpas) */
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
 
-  /* Geometry & Radii (Modernos e Elegantes) */
+  /* Geometry & Radii */
   --radius-xs: 4px;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 18px;
   --radius-full: 9999px;
 
-  /* Theme Accents (Faixas e Temas Coloridos) */
+  /* Theme Accents (Faixas e Categorias PDF) */
   --theme-blue: #2563EB;
+  --theme-blue-solid: #2563EB;
   --theme-blue-light: rgba(37, 99, 235, 0.08);
   --theme-blue-border: rgba(37, 99, 235, 0.25);
 
-  --theme-orange: #EA580C;
+  --theme-orange: #C2410C; /* >= 4.5:1 on white/light */
+  --theme-orange-solid: #EA580C;
   --theme-orange-light: rgba(234, 88, 12, 0.08);
   --theme-orange-border: rgba(234, 88, 12, 0.25);
 
-  --theme-green: #059669;
+  --theme-green: #047857; /* >= 4.5:1 on white/light */
+  --theme-green-solid: #059669;
   --theme-green-light: rgba(5, 150, 105, 0.08);
   --theme-green-border: rgba(5, 150, 105, 0.25);
 
-  --theme-purple: #7C3AED;
+  --theme-purple: #6D28D9; /* >= 4.5:1 on white/light */
+  --theme-purple-solid: #7C3AED;
   --theme-purple-light: rgba(124, 58, 237, 0.08);
   --theme-purple-border: rgba(124, 58, 237, 0.25);
 
+  --accent: var(--theme-blue-solid);
+  --accent-light: var(--theme-blue-light);
+
   /* Layout Dimensions */
   --sidebar-width: 250px;
-  --header-height: 64px;
-  --bottom-nav-height: 60px;
+  --header-height: 60px;
+  --bottom-nav-height: 62px;
 }
 
-/* Suporte opcional a Dark Mode limpo e técnico */
+/* Dark Mode Limpo e Técnico (WCAG AA compliant) */
 [data-theme="dark"] {
   --bg-page: #111111;
   --bg-surface: #1A1A1A;
-  --bg-muted: #2A2A2A;
-  --bg-subtle: #3A3A3A;
-  --bg-hover: #222222;
+  --bg-muted: #262626;
+  --bg-subtle: #363636;
+  --bg-hover: #242424;
 
-  --border-color: #333333;
-  --border-subtle: #222222;
+  --border-color: #303030;
+  --border-subtle: #242424;
   --border-focus: #FFFFFF;
 
   --text-main: #FFFFFF;
-  --text-secondary: #AAAAAA;
-  --text-tertiary: #777777;
+  --text-secondary: #B3B3B3;
+  --text-tertiary: #9E9E9E; /* >= 4.5:1 on #1A1A1A & #262626 */
 
   --btn-primary-bg: #FFFFFF;
   --btn-primary-text: #111111;
-  --btn-primary-hover: #EEEEEE;
+  --btn-primary-hover: #E5E5E5;
 
-  --btn-secondary-bg: #2A2A2A;
+  --btn-secondary-bg: #262626;
   --btn-secondary-text: #FFFFFF;
-  --btn-secondary-hover: #3A3A3A;
+  --btn-secondary-hover: #333333;
 
-  --theme-blue-light: rgba(59, 130, 246, 0.15);
-  --theme-blue-border: rgba(59, 130, 246, 0.35);
+  --status-success: #4ADE80;
+  --status-success-bg: rgba(74, 222, 128, 0.14);
+  --status-warning: #FBBF24;
+  --status-warning-bg: rgba(251, 191, 36, 0.14);
+  --status-danger: #F87171;
+  --status-danger-bg: rgba(248, 113, 113, 0.14);
+  --status-info: #60A5FA;
+  --status-info-bg: rgba(96, 165, 250, 0.14);
 
-  --theme-orange-light: rgba(249, 115, 22, 0.15);
-  --theme-orange-border: rgba(249, 115, 22, 0.35);
+  --theme-blue: #60A5FA;
+  --theme-blue-solid: #2563EB;
+  --theme-blue-light: rgba(59, 130, 246, 0.16);
+  --theme-blue-border: rgba(96, 165, 250, 0.35);
 
-  --theme-green-light: rgba(16, 185, 129, 0.15);
-  --theme-green-border: rgba(16, 185, 129, 0.35);
+  --theme-orange: #FB923C;
+  --theme-orange-solid: #EA580C;
+  --theme-orange-light: rgba(249, 115, 22, 0.16);
+  --theme-orange-border: rgba(251, 146, 60, 0.35);
 
-  --theme-purple-light: rgba(139, 92, 246, 0.15);
-  --theme-purple-border: rgba(139, 92, 246, 0.35);
+  --theme-green: #34D399;
+  --theme-green-solid: #059669;
+  --theme-green-light: rgba(16, 185, 129, 0.16);
+  --theme-green-border: rgba(52, 211, 153, 0.35);
+
+  --theme-purple: #A78BFA;
+  --theme-purple-solid: #7C3AED;
+  --theme-purple-light: rgba(139, 92, 246, 0.16);
+  --theme-purple-border: rgba(167, 139, 250, 0.35);
 }

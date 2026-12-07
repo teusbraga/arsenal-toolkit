@@ -18,7 +18,7 @@ body {
   background-color: var(--bg-page);
   color: var(--text-main);
   font-family: var(--font-sans);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 input, button, textarea, select {
@@ -44,4 +44,13 @@ ul, ol {
 img, svg {
   display: block;
   max-width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+button, a, .pdf-feature-card, .tool-card, .category-card, .pdf-nav-chip {
+  -webkit-tap-highlight-color: transparent;
 }
