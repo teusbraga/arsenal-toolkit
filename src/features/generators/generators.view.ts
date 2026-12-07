@@ -1,6 +1,7 @@
 import { store } from '../../app/store';
 import { historyManager } from '../../core/history/history.manager';
 import { bindToolHeader } from '../../components/ToolHeader';
+import { RANDOM_PRESETS, generateRandomSets, RandomPreset } from './random-number.service';
 
 // Gerador minimalista e confiável de QR Code para Canvas (Versão 2/3 Byte Mode)
 function drawQrCodeOnCanvas(canvas: HTMLCanvasElement, text: string) {
@@ -169,28 +170,77 @@ export function renderGeneratorsView(container: HTMLElement): void {
 
       <!-- Tab 4: Sorteador & Números -->
       <div id="tab-gen-random" class="gen-pane" style="display: none;">
-        <div class="grid-2-col form-group">
+        <div class="form-group">
+          <label class="form-label" for="rnd-preset">Formato / Preset (editável)</label>
+          <select id="rnd-preset" class="form-select"></select>
+          <div id="rnd-preset-hint" style="font-size: 0.78rem; color: var(--text-secondary);">Defina qualquer intervalo e quantidade manualmente.</div>
+        </div>
+
+        <div class="grid-3-col form-group">
           <div>
-            <label class="form-label">Valor Mínimo</label>
+            <label class="form-label" for="rnd-qty">Quantidade</label>
+            <input type="number" id="rnd-qty" class="form-input" value="1" min="1" max="100" />
+          </div>
+          <div>
+            <label class="form-label" for="rnd-min">Mínimo</label>
             <input type="number" id="rnd-min" class="form-input" value="1" />
           </div>
           <div>
-            <label class="form-label">Valor Máximo</label>
+            <label class="form-label" for="rnd-max">Máximo</label>
             <input type="number" id="rnd-max" class="form-input" value="100" />
           </div>
         </div>
 
-        <div class="form-group">
-          <label class="form-label">Quantidade de Números</label>
-          <input type="number" id="rnd-qty" class="form-input" value="1" min="1" max="50" />
+        <div class="form-group" style="gap: 10px;">
+          <label style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; cursor: pointer; color: var(--text-main);">
+            <input type="checkbox" id="rnd-bonus-enabled" />
+            <span>Incluir faixa extra <span id="rnd-bonus-title" style="color: var(--text-secondary);">(estrelas, bônus, trevos...)</span></span>
+          </label>
+
+          <div id="rnd-bonus-box" class="grid-3-col" style="display: none; padding: 12px; background: var(--bg-muted); border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+            <div>
+              <label class="form-label" for="rnd-bonus-qty">Qtd. Extra</label>
+              <input type="number" id="rnd-bonus-qty" class="form-input" value="1" min="1" max="100" />
+            </div>
+            <div>
+              <label class="form-label" for="rnd-bonus-min">Mín. Extra</label>
+              <input type="number" id="rnd-bonus-min" class="form-input" value="1" />
+            </div>
+            <div>
+              <label class="form-label" for="rnd-bonus-max">Máx. Extra</label>
+              <input type="number" id="rnd-bonus-max" class="form-input" value="12" />
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin-bottom: 18px;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <label class="form-label" for="rnd-sets" style="margin: 0;">Jogos / Conjuntos:</label>
+            <input type="number" id="rnd-sets" class="form-input" value="1" min="1" max="10" style="width: 72px; height: 36px; padding: 4px 10px;" />
+          </div>
+          <label style="display: flex; align-items: center; gap: 6px; font-size: 0.85rem; cursor: pointer;">
+            <input type="checkbox" id="rnd-unique" checked /> Sem repetir
+          </label>
+          <label style="display: flex; align-items: center; gap: 6px; font-size: 0.85rem; cursor: pointer;">
+            <input type="checkbox" id="rnd-sort" checked /> Ordenar
+          </label>
+          <label style="display: flex; align-items: center; gap: 6px; font-size: 0.85rem; cursor: pointer;">
+            <input type="checkbox" id="rnd-pad" /> Zero à esquerda
+          </label>
         </div>
 
         <button class="btn-primary" id="btn-run-random" style="margin-bottom: 20px;">Sortear Número(s)</button>
 
         <div class="result-card">
-          <div class="result-header">Resultado do Sorteio</div>
-          <div id="rnd-result-box" style="font-size: 2rem; font-weight: 700; font-family: var(--font-mono); text-align: center; color: var(--text-main); padding: 12px 0;">
+          <div class="result-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <span>Resultado do Sorteio</span>
+            <button type="button" id="btn-copy-random" class="tab-btn" style="padding: 4px 12px; font-size: 0.78rem; background: var(--bg-surface); border: 1px solid var(--border-color);">Copiar</button>
+          </div>
+          <div id="rnd-result-box" style="display: flex; flex-direction: column; gap: 10px; padding: 12px 0;">
             42
+          </div>
+          <div style="font-size: 0.74rem; color: var(--text-tertiary); text-align: center; margin-top: 6px;">
+            Sorteio aleatório local para fins matemáticos e recreativos • Todos os campos são editáveis
           </div>
         </div>
       </div>
@@ -324,29 +374,193 @@ export function renderGeneratorsView(container: HTMLElement): void {
   }
   barIn.addEventListener('input', drawBarcode);
 
-  // Sorteador
+  // Sorteador Editável & Presets
+  const rndPreset = container.querySelector('#rnd-preset') as HTMLSelectElement;
+  const rndPresetHint = container.querySelector('#rnd-preset-hint') as HTMLElement;
   const rndMin = container.querySelector('#rnd-min') as HTMLInputElement;
   const rndMax = container.querySelector('#rnd-max') as HTMLInputElement;
   const rndQty = container.querySelector('#rnd-qty') as HTMLInputElement;
+  const rndBonusEnabled = container.querySelector('#rnd-bonus-enabled') as HTMLInputElement;
+  const rndBonusTitle = container.querySelector('#rnd-bonus-title') as HTMLElement;
+  const rndBonusBox = container.querySelector('#rnd-bonus-box') as HTMLElement;
+  const rndBonusQty = container.querySelector('#rnd-bonus-qty') as HTMLInputElement;
+  const rndBonusMin = container.querySelector('#rnd-bonus-min') as HTMLInputElement;
+  const rndBonusMax = container.querySelector('#rnd-bonus-max') as HTMLInputElement;
+  const rndSets = container.querySelector('#rnd-sets') as HTMLInputElement;
+  const rndUnique = container.querySelector('#rnd-unique') as HTMLInputElement;
+  const rndSort = container.querySelector('#rnd-sort') as HTMLInputElement;
+  const rndPad = container.querySelector('#rnd-pad') as HTMLInputElement;
   const btnRnd = container.querySelector('#btn-run-random') as HTMLButtonElement;
+  const btnCopyRnd = container.querySelector('#btn-copy-random') as HTMLButtonElement;
   const resRnd = container.querySelector('#rnd-result-box') as HTMLElement;
 
-  function runRandom() {
-    const min = parseInt(rndMin.value) || 1;
-    const max = parseInt(rndMax.value) || 100;
-    const qty = parseInt(rndQty.value) || 1;
+  let lastFormattedLines: string[] = [];
 
-    const results: number[] = [];
-    for (let i = 0; i < qty; i++) {
-      const val = Math.floor(Math.random() * (max - min + 1)) + min;
-      results.push(val);
-    }
-    resRnd.textContent = results.join(', ');
+  function parseIntInput(input: HTMLInputElement, fallback: number): number {
+    const trimmed = input.value.trim();
+    if (trimmed === '') return NaN;
+    const val = Number(trimmed);
+    return Number.isInteger(val) ? val : fallback;
   }
-  btnRnd.addEventListener('click', runRandom);
 
+  function populatePresets() {
+    const groups: Array<{ key: RandomPreset['group']; label: string }> = [
+      { key: 'custom', label: 'Livre' },
+      { key: 'br', label: 'Brasil' },
+      { key: 'pt-eu', label: 'Portugal & Europa' },
+      { key: 'us', label: 'Estados Unidos' },
+    ];
+
+    rndPreset.innerHTML = groups
+      .map((g) => {
+        const items = RANDOM_PRESETS.filter((p) => p.group === g.key);
+        const options = items.map((p) => `<option value="${p.id}">${p.name}</option>`).join('');
+        return g.key === 'custom' ? options : `<optgroup label="${g.label}">${options}</optgroup>`;
+      })
+      .join('');
+  }
+
+  function syncBonusVisibility() {
+    rndBonusBox.style.display = rndBonusEnabled.checked ? 'grid' : 'none';
+  }
+
+  function applyPreset(presetId: string) {
+    const preset = RANDOM_PRESETS.find((p) => p.id === presetId) || RANDOM_PRESETS[0];
+    rndQty.value = String(preset.main.qty);
+    rndMin.value = String(preset.main.min);
+    rndMax.value = String(preset.main.max);
+    rndUnique.checked = preset.unique;
+    rndSort.checked = preset.sort;
+    rndPad.checked = preset.padZero;
+
+    if (preset.extra) {
+      rndBonusEnabled.checked = true;
+      rndBonusQty.value = String(preset.extra.qty);
+      rndBonusMin.value = String(preset.extra.min);
+      rndBonusMax.value = String(preset.extra.max);
+      rndBonusTitle.textContent = `(${preset.extra.label})`;
+    } else {
+      rndBonusEnabled.checked = false;
+      rndBonusTitle.textContent = '(estrelas, bônus, trevos...)';
+    }
+
+    rndPresetHint.textContent = preset.hint;
+    syncBonusVisibility();
+    runRandom(false);
+  }
+
+  function runRandom(saveHistory: boolean = true) {
+    const result = generateRandomSets({
+      main: {
+        qty: parseIntInput(rndQty, 1),
+        min: parseIntInput(rndMin, 1),
+        max: parseIntInput(rndMax, 100),
+      },
+      extra: {
+        enabled: rndBonusEnabled.checked,
+        qty: parseIntInput(rndBonusQty, 1),
+        min: parseIntInput(rndBonusMin, 1),
+        max: parseIntInput(rndBonusMax, 12),
+      },
+      setsCount: parseIntInput(rndSets, 1) || 1,
+      unique: rndUnique.checked,
+      sort: rndSort.checked,
+      padZero: rndPad.checked,
+    });
+
+    if (!result.ok) {
+      lastFormattedLines = [];
+      resRnd.innerHTML = `<div style="font-size: 0.88rem; color: var(--status-danger); text-align: center; padding: 8px 0;">${result.error}</div>`;
+      return;
+    }
+
+    lastFormattedLines = result.formattedLines;
+    const showIndex = result.sets.length > 1;
+
+    resRnd.innerHTML = result.sets
+      .map((set, idx) => {
+        const mainPills = set.main
+          .map(
+            (n) =>
+              `<span style="display: inline-flex; align-items: center; justify-content: center; min-width: 38px; height: 38px; padding: 0 8px; border-radius: var(--radius-full); background: var(--bg-muted); border: 1px solid var(--border-color); font-family: var(--font-mono); font-weight: 700; font-size: 1rem; color: var(--text-main);">${n}</span>`
+          )
+          .join('');
+
+        const extraPills =
+          set.extra.length > 0
+            ? `<span style="font-weight: 700; color: var(--text-tertiary); margin: 0 4px;">+</span>` +
+              set.extra
+                .map(
+                  (n) =>
+                    `<span style="display: inline-flex; align-items: center; justify-content: center; min-width: 38px; height: 38px; padding: 0 8px; border-radius: var(--radius-full); background: var(--btn-primary-bg); color: var(--btn-primary-text); font-family: var(--font-mono); font-weight: 700; font-size: 1rem;">${n}</span>`
+                )
+                .join('')
+            : '';
+
+        return `
+          <div style="display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; padding: 6px 0; ${showIndex ? 'border-bottom: 1px dashed var(--border-color);' : ''}">
+            ${showIndex ? `<span style="font-size: 0.75rem; font-weight: 600; color: var(--text-tertiary); margin-right: 4px;">#${idx + 1}</span>` : ''}
+            ${mainPills}
+            ${extraPills}
+          </div>
+        `;
+      })
+      .join('');
+
+    if (saveHistory) {
+      const presetLabel = RANDOM_PRESETS.find((p) => p.id === rndPreset.value)?.name || 'Personalizado';
+      historyManager.record(
+        'generators-tools',
+        'Geradores',
+        `Sorteador (${presetLabel})`,
+        `${result.sets.length} combinação(ões)`,
+        result.formattedLines[0] || ''
+      );
+    }
+  }
+
+  rndPreset.addEventListener('change', () => applyPreset(rndPreset.value));
+
+  const manualFields: Array<HTMLInputElement> = [
+    rndQty,
+    rndMin,
+    rndMax,
+    rndBonusEnabled,
+    rndBonusQty,
+    rndBonusMin,
+    rndBonusMax,
+    rndUnique,
+    rndSort,
+    rndPad,
+  ];
+  manualFields.forEach((el) => {
+    const eventName = el.type === 'checkbox' ? 'change' : 'input';
+    el.addEventListener(eventName, () => {
+      rndPreset.value = 'custom';
+      rndPresetHint.textContent = 'Configuração personalizada (editada manualmente).';
+      if (el === rndBonusEnabled) {
+        rndBonusTitle.textContent = '(estrelas, bônus, trevos...)';
+        syncBonusVisibility();
+      }
+      runRandom(false);
+    });
+  });
+
+  rndSets.addEventListener('input', () => runRandom(false));
+  btnRnd.addEventListener('click', () => runRandom(true));
+
+  btnCopyRnd.addEventListener('click', () => {
+    if (lastFormattedLines.length === 0) return;
+    navigator.clipboard.writeText(lastFormattedLines.join('\n'));
+    btnCopyRnd.textContent = 'Copiado!';
+    setTimeout(() => {
+      btnCopyRnd.textContent = 'Copiar';
+    }, 1500);
+  });
+
+  populatePresets();
   generatePassword();
   updateQr();
   drawBarcode();
-  runRandom();
+  runRandom(false);
 }
