@@ -1,6 +1,8 @@
 import Sortable from 'sortablejs';
 import { PdfService } from './pdf.service';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
+import { showToast } from '../../components/Toast';
 
 interface PageState {
   id: string;
@@ -17,6 +19,7 @@ export function renderPdfOrganize(container: HTMLElement) {
   let filename = '';
 
   container.innerHTML = `
+  <div class="tool-view-wrapper tool-view-wrapper--wide">
     <div class="tool-view-header">
       <div class="tool-header-left">
         <button class="btn-back" id="btn-back-pdf-org" title="Voltar">
@@ -42,9 +45,9 @@ export function renderPdfOrganize(container: HTMLElement) {
     </div>
 
     <div id="org-workspace-area" style="display: none;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px;">
         <span class="form-label" style="margin-bottom: 0;">Arraste para reordenar, use os ícones para girar ou excluir:</span>
-        <button class="btn-back" id="btn-reset-org" style="width: auto; padding: 0 12px; font-size: 0.8rem;">Trocar Arquivo</button>
+        <button class="btn-secondary btn-sm" id="btn-reset-org">Trocar Arquivo</button>
       </div>
 
       <div class="pdf-grid" id="org-grid-container" style="margin-bottom: 24px;"></div>
@@ -54,9 +57,16 @@ export function renderPdfOrganize(container: HTMLElement) {
         Salvar PDF Organizado
       </button>
     </div>
+  </div>
   `;
 
-  const btnBack = container.querySelector('#btn-back-pdf-org') as HTMLButtonElement;
+  bindToolHeader(container, {
+    toolId: 'pdf-organize',
+    backBtnSelector: '#btn-back-pdf-org',
+    favBtnSelector: '#btn-fav-pdf-org',
+    fallbackHash: '#/',
+  });
+
   const dropzone = container.querySelector('#org-dropzone') as HTMLDivElement;
   const fileInput = container.querySelector('#org-file-input') as HTMLInputElement;
   const progressText = container.querySelector('#org-progress') as HTMLDivElement;
@@ -67,8 +77,6 @@ export function renderPdfOrganize(container: HTMLElement) {
   const gridContainer = container.querySelector('#org-grid-container') as HTMLDivElement;
   const btnReset = container.querySelector('#btn-reset-org') as HTMLButtonElement;
   const btnExecute = container.querySelector('#btn-org-execute') as HTMLButtonElement;
-
-  btnBack.addEventListener('click', () => { window.location.hash = ''; });
   
   btnReset.addEventListener('click', () => {
     setupArea.style.display = 'block';
@@ -109,7 +117,7 @@ export function renderPdfOrganize(container: HTMLElement) {
 
   async function handleFile(file: File) {
     if (file.type !== 'application/pdf') {
-      alert('Por favor, selecione um arquivo PDF válido.');
+      showToast('Por favor, selecione um arquivo PDF válido.', 'error');
       return;
     }
 
@@ -141,7 +149,7 @@ export function renderPdfOrganize(container: HTMLElement) {
       
     } catch (err) {
       console.error(err);
-      alert('Erro ao carregar o PDF.');
+      showToast('Erro ao carregar o PDF.', 'error');
       dropzone.style.display = 'flex';
       progressText.style.display = 'none';
     }
@@ -269,7 +277,7 @@ export function renderPdfOrganize(container: HTMLElement) {
       
     } catch (err) {
       console.error(err);
-      alert('Erro ao organizar PDF.');
+      showToast('Erro ao organizar PDF.', 'error');
     } finally {
       isProcessing = false;
       btnExecute.disabled = false;

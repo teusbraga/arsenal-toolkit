@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icons/*.png'],
+      includeAssets: ['favicon.svg', 'logo.svg', 'icons/*.png'],
       manifest: {
         name: 'Arsenal PDF converter',
         short_name: 'Arsenal PDF',

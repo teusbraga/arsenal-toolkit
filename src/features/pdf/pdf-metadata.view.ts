@@ -1,5 +1,7 @@
 import { PdfService, PdfEditOptions } from './pdf.service';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
+import { showToast } from '../../components/Toast';
 
 export function renderPdfMetadata(container: HTMLElement) {
   let isProcessing = false;
@@ -7,6 +9,7 @@ export function renderPdfMetadata(container: HTMLElement) {
   let loadedBuffer: ArrayBuffer | null = null;
 
   container.innerHTML = `
+  <div class="tool-view-wrapper">
     <div class="tool-view-header">
       <div class="tool-header-left">
         <button class="btn-back" id="btn-back-pdf-meta" title="Voltar">
@@ -32,7 +35,7 @@ export function renderPdfMetadata(container: HTMLElement) {
       
       <!-- Metadata Section -->
       <div class="result-card" style="margin-bottom: 24px;">
-        <h3 style="margin-top: 0; margin-bottom: 16px; font-size: 1rem; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
+        <h3 style="margin-top: 0; margin-bottom: 16px; font-size: 1rem; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
           Metadados do Arquivo
         </h3>
@@ -57,7 +60,7 @@ export function renderPdfMetadata(container: HTMLElement) {
 
       <!-- Pagination Section -->
       <div class="result-card" style="margin-bottom: 24px;">
-        <h3 style="margin-top: 0; margin-bottom: 16px; font-size: 1rem; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
+        <h3 style="margin-top: 0; margin-bottom: 16px; font-size: 1rem; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
           Paginação (Rodapé)
         </h3>
@@ -78,7 +81,7 @@ export function renderPdfMetadata(container: HTMLElement) {
 
       <!-- Watermark Section -->
       <div class="result-card" style="margin-bottom: 24px;">
-        <h3 style="margin-top: 0; margin-bottom: 16px; font-size: 1rem; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
+        <h3 style="margin-top: 0; margin-bottom: 16px; font-size: 1rem; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 21 1.9-5.7a8.5 8.5 0 1 1 3.8 3.8z"/></svg>
           Marca-d'água Transversal
         </h3>
@@ -99,14 +102,21 @@ export function renderPdfMetadata(container: HTMLElement) {
         Aplicar e Baixar PDF
       </button>
 
-      <button class="btn-back" id="btn-reset-pdf-meta" style="width: 100%; justify-content: center; margin-top: 12px; height: 44px;">
+      <button class="btn-secondary" id="btn-reset-pdf-meta" style="width: 100%; margin-top: 12px;">
         Trocar de Arquivo
       </button>
     </div>
+  </div>
   `;
 
+  bindToolHeader(container, {
+    toolId: 'pdf-metadata',
+    backBtnSelector: '#btn-back-pdf-meta',
+    favBtnSelector: '#btn-fav-pdf-meta',
+    fallbackHash: '#/',
+  });
+
   // UI Elements
-  const btnBack = container.querySelector('#btn-back-pdf-meta') as HTMLButtonElement;
   const dropzone = container.querySelector('#pdf-meta-dropzone') as HTMLDivElement;
   const fileInput = container.querySelector('#pdf-meta-file-input') as HTMLInputElement;
   const setupArea = container.querySelector('#pdf-meta-setup-area') as HTMLDivElement;
@@ -130,8 +140,6 @@ export function renderPdfMetadata(container: HTMLElement) {
   const chkWatermark = container.querySelector('#chk-watermark') as HTMLInputElement;
   const groupWatermarkText = container.querySelector('#group-watermark-text') as HTMLDivElement;
   const iWatermarkText = container.querySelector('#meta-watermark-text') as HTMLInputElement;
-
-  btnBack.addEventListener('click', () => { window.location.hash = ''; });
   
   btnReset.addEventListener('click', () => {
     setupArea.style.display = 'block';
@@ -191,7 +199,7 @@ export function renderPdfMetadata(container: HTMLElement) {
 
   async function handleFile(file: File) {
     if (file.type !== 'application/pdf') {
-      alert('Por favor, selecione um arquivo PDF válido.');
+      showToast('Por favor, selecione um arquivo PDF válido.', 'error');
       return;
     }
     selectedFile = file;
@@ -258,7 +266,7 @@ export function renderPdfMetadata(container: HTMLElement) {
       
     } catch (err) {
       console.error(err);
-      alert('Erro ao processar o PDF.');
+      showToast('Erro ao processar o PDF.', 'error');
     } finally {
       isProcessing = false;
       btnExecute.disabled = false;

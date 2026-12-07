@@ -1,5 +1,6 @@
 import { historyManager } from '../../core/history/history.manager';
 import { store } from '../../app/store';
+import { bindToolHeader } from '../../components/ToolHeader';
 
 export function renderTaxCalculator(container: HTMLElement): void {
   const isFav = store.getState().favorites.includes('tax-calc');
@@ -75,8 +76,6 @@ export function renderTaxCalculator(container: HTMLElement): void {
   `;
 
   // Elementos
-  const btnBack = container.querySelector('#tax-btn-back') as HTMLButtonElement;
-  const btnFav = container.querySelector('#tax-btn-fav') as HTMLButtonElement;
   const tabs = container.querySelectorAll('.tab-btn');
   const inputIncome = container.querySelector('#tax-gross-income') as HTMLInputElement;
   const selectDependents = container.querySelector('#tax-dependents') as HTMLSelectElement;
@@ -87,20 +86,7 @@ export function renderTaxCalculator(container: HTMLElement): void {
 
   let currentTab = 'irpf';
 
-  btnBack.addEventListener('click', () => {
-    window.location.hash = '#/';
-  });
-
-  btnFav.addEventListener('click', () => {
-    store.toggleFavorite('tax-calc');
-    const updated = store.getState().favorites.includes('tax-calc');
-    btnFav.classList.toggle('active', updated);
-    btnFav.innerHTML = `
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="${updated ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
-        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-      </svg>
-    `;
-  });
+  bindToolHeader(container, { toolId: 'tax-calc', backBtnSelector: '#tax-btn-back', favBtnSelector: '#tax-btn-fav', fallbackHash: '#/utilitarios' });
 
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {

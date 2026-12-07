@@ -1,5 +1,6 @@
 import { historyManager } from '../../core/history/history.manager';
 import { store } from '../../app/store';
+import { bindToolHeader } from '../../components/ToolHeader';
 
 export function renderGraphPlotter(container: HTMLElement): void {
   const isFav = store.getState().favorites.includes('graph-plotter');
@@ -25,9 +26,9 @@ export function renderGraphPlotter(container: HTMLElement): void {
       <!-- Entrada de Função -->
       <div class="form-group">
         <label class="form-label">Expressão f(x)</label>
-        <div style="display: flex; gap: 8px;">
-          <input type="text" id="fn-expression" class="form-input" value="x^2 - 4" placeholder="Ex: x^2 - 4, sin(x), 2*x + 1" style="font-family: var(--font-mono);" />
-          <button class="btn-primary" id="btn-draw-fn" style="width: 100px; margin-top: 0;">Plotar</button>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <input type="text" id="fn-expression" class="form-input" value="x^2 - 4" placeholder="Ex: x^2 - 4, sin(x), 2*x + 1" style="font-family: var(--font-mono); flex: 1 1 180px; min-width: 0;" />
+          <button class="btn-primary" id="btn-draw-fn" style="width: auto; min-width: 100px; margin-top: 0;">Plotar</button>
         </div>
       </div>
 
@@ -52,19 +53,13 @@ export function renderGraphPlotter(container: HTMLElement): void {
     </div>
   `;
 
-  const btnBack = container.querySelector('#plot-btn-back') as HTMLButtonElement;
-  const btnFav = container.querySelector('#plot-btn-fav') as HTMLButtonElement;
   const fnInput = container.querySelector('#fn-expression') as HTMLInputElement;
   const btnDraw = container.querySelector('#btn-draw-fn') as HTMLButtonElement;
   const canvas = container.querySelector('#plot-canvas') as HTMLCanvasElement;
   const statusEl = container.querySelector('#plot-status') as HTMLElement;
   const ctx = canvas.getContext('2d');
 
-  btnBack.addEventListener('click', () => { window.location.hash = '#/'; });
-  btnFav.addEventListener('click', () => {
-    store.toggleFavorite('graph-plotter');
-    btnFav.classList.toggle('active', store.getState().favorites.includes('graph-plotter'));
-  });
+  bindToolHeader(container, { toolId: 'graph-plotter', backBtnSelector: '#plot-btn-back', favBtnSelector: '#plot-btn-fav', fallbackHash: '#/utilitarios' });
 
   container.querySelectorAll('.fn-preset').forEach((btn) => {
     btn.addEventListener('click', () => {

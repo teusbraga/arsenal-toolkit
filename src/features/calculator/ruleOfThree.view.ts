@@ -1,5 +1,6 @@
 import { historyManager } from '../../core/history/history.manager';
 import { store } from '../../app/store';
+import { bindToolHeader } from '../../components/ToolHeader';
 
 export function renderRuleOfThree(container: HTMLElement): void {
   const isFav = store.getState().favorites.includes('rule-of-three');
@@ -27,19 +28,19 @@ export function renderRuleOfThree(container: HTMLElement): void {
         <button class="tab-btn" data-type="inverse">Inversamente Proporcional</button>
       </div>
 
-      <div style="background: var(--bg-muted); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 24px; margin-bottom: 20px;">
-        <div style="display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center; margin-bottom: 16px;">
+      <div style="background: var(--bg-muted); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 20px;">
+        <div class="grid-ratio" style="margin-bottom: 14px;">
           <input type="number" id="r3-a" class="form-input" value="10" placeholder="Valor A" />
-          <span style="font-weight: bold; color: var(--text-secondary);">está para</span>
+          <span style="font-weight: bold; color: var(--text-secondary); font-size: 0.85rem; white-space: nowrap;">está para</span>
           <input type="number" id="r3-b" class="form-input" value="50" placeholder="Valor B" />
         </div>
 
         <div style="text-align: center; color: var(--text-tertiary); font-size: 0.82rem; margin: 8px 0;">assim como</div>
 
-        <div style="display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center;">
+        <div class="grid-ratio">
           <input type="number" id="r3-c" class="form-input" value="20" placeholder="Valor C" />
-          <span style="font-weight: bold; color: var(--text-secondary);">está para</span>
-          <div style="height: 44px; background: var(--bg-surface); border: 2px solid var(--border-focus); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-weight: 700; font-family: var(--font-mono); font-size: 1.15rem; color: var(--text-main);" id="r3-x">
+          <span style="font-weight: bold; color: var(--text-secondary); font-size: 0.85rem; white-space: nowrap;">está para</span>
+          <div style="height: 44px; min-width: 0; background: var(--bg-surface); border: 2px solid var(--border-focus); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-weight: 700; font-family: var(--font-mono); font-size: 1.05rem; color: var(--text-main); padding: 0 8px; overflow: hidden;" id="r3-x">
             100
           </div>
         </div>
@@ -55,8 +56,6 @@ export function renderRuleOfThree(container: HTMLElement): void {
     </div>
   `;
 
-  const btnBack = container.querySelector('#r3-btn-back') as HTMLButtonElement;
-  const btnFav = container.querySelector('#r3-btn-fav') as HTMLButtonElement;
   const tabs = container.querySelectorAll('.tab-btn');
   const inputA = container.querySelector('#r3-a') as HTMLInputElement;
   const inputB = container.querySelector('#r3-b') as HTMLInputElement;
@@ -66,11 +65,7 @@ export function renderRuleOfThree(container: HTMLElement): void {
 
   let isInverse = false;
 
-  btnBack.addEventListener('click', () => { window.location.hash = '#/'; });
-  btnFav.addEventListener('click', () => {
-    store.toggleFavorite('rule-of-three');
-    btnFav.classList.toggle('active', store.getState().favorites.includes('rule-of-three'));
-  });
+  bindToolHeader(container, { toolId: 'rule-of-three', backBtnSelector: '#r3-btn-back', favBtnSelector: '#r3-btn-fav', fallbackHash: '#/utilitarios' });
 
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {

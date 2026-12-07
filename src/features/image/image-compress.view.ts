@@ -1,5 +1,7 @@
 import { ImageService } from './image.service';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
+import { showToast } from '../../components/Toast';
 
 function formatBytes(bytes: number, decimals = 2) {
   if (!+bytes) return '0 Bytes';
@@ -16,6 +18,7 @@ export function renderImageCompress(container: HTMLElement) {
   let compressTimeout: any = null;
 
   container.innerHTML = `
+    <div class="tool-view-wrapper tool-view-wrapper--wide">
     <div class="tool-view-header">
       <div class="tool-header-left">
         <button class="btn-back" id="btn-back-img-comp" title="Voltar">
@@ -40,20 +43,20 @@ export function renderImageCompress(container: HTMLElement) {
     <div id="img-comp-workspace-area" style="display: none;">
       
       <!-- Preview Grid -->
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+      <div class="grid-2-col" style="margin-bottom: 24px;">
         <!-- Original -->
-        <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; text-align: center;">
+        <div style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; text-align: center;">
           <div style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 8px;">Original</div>
           <div id="img-comp-orig-size" style="font-size: 1.2rem; font-weight: bold; margin-bottom: 12px;">-</div>
-          <img id="img-comp-orig-preview" style="max-width: 100%; max-height: 200px; border-radius: 4px; object-fit: contain; background: #eee;" />
+          <img id="img-comp-orig-preview" style="max-width: 100%; max-height: 200px; border-radius: 4px; object-fit: contain; background: var(--bg-muted); margin: 0 auto;" />
         </div>
         
         <!-- Comprimida -->
-        <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; text-align: center; position: relative;">
+        <div style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; text-align: center; position: relative;">
           <div style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 8px;">Comprimida</div>
-          <div id="img-comp-new-size" style="font-size: 1.2rem; font-weight: bold; color: #22c55e; margin-bottom: 12px;">-</div>
-          <div id="img-comp-saving-badge" style="position: absolute; top: 16px; right: 16px; background: rgba(34,197,94,0.1); color: #22c55e; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 500; display: none;">-0%</div>
-          <img id="img-comp-new-preview" style="max-width: 100%; max-height: 200px; border-radius: 4px; object-fit: contain; background: #eee;" />
+          <div id="img-comp-new-size" style="font-size: 1.2rem; font-weight: bold; color: var(--status-success); margin-bottom: 12px;">-</div>
+          <div id="img-comp-saving-badge" style="position: absolute; top: 16px; right: 16px; background: var(--status-success-bg); color: var(--status-success); padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; display: none;">-0%</div>
+          <img id="img-comp-new-preview" style="max-width: 100%; max-height: 200px; border-radius: 4px; object-fit: contain; background: var(--bg-muted); margin: 0 auto;" />
         </div>
       </div>
       
@@ -84,13 +87,15 @@ export function renderImageCompress(container: HTMLElement) {
         Baixar Imagem Comprimida
       </button>
 
-      <button class="btn-back" id="btn-reset-img-comp" style="width: 100%; justify-content: center; margin-top: 12px; height: 44px;">
+      <button class="btn-secondary" id="btn-reset-img-comp" style="width: 100%; justify-content: center; margin-top: 12px; height: 44px;">
         Escolher Outra Imagem
       </button>
     </div>
+    </div>
   `;
 
-  const btnBack = container.querySelector('#btn-back-img-comp') as HTMLButtonElement;
+  bindToolHeader(container, { toolId: 'image-compress', backBtnSelector: '#btn-back-img-comp', favBtnSelector: '#btn-fav-img-comp', fallbackHash: '#/utilitarios' });
+
   const dropzone = container.querySelector('#img-comp-dropzone') as HTMLDivElement;
   const fileInput = container.querySelector('#img-comp-file-input') as HTMLInputElement;
   
@@ -111,8 +116,6 @@ export function renderImageCompress(container: HTMLElement) {
   const btnDownload = container.querySelector('#btn-img-comp-download') as HTMLButtonElement;
   const btnReset = container.querySelector('#btn-reset-img-comp') as HTMLButtonElement;
 
-  btnBack.addEventListener('click', () => { window.location.hash = ''; });
-  
   btnReset.addEventListener('click', () => {
     setupArea.style.display = 'block';
     workspaceArea.style.display = 'none';
@@ -139,7 +142,7 @@ export function renderImageCompress(container: HTMLElement) {
   });
 
   async function handleFile(file: File) {
-    if (!file.type.startsWith('image/')) return alert('Selecione uma imagem válida.');
+    if (!file.type.startsWith('image/')) { showToast('Selecione uma imagem válida.', 'error'); return; }
     
     selectedFile = file;
     origSize.innerText = formatBytes(file.size);

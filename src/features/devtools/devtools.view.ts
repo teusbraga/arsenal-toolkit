@@ -1,5 +1,6 @@
 import { store } from '../../app/store';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
 
 export function renderDevTools(container: HTMLElement): void {
   const isFav = store.getState().favorites.includes('dev-tools');
@@ -37,10 +38,10 @@ export function renderDevTools(container: HTMLElement): void {
             <label class="form-label">Cole seu JSON:</label>
             <span id="json-status-tag" style="font-size: 0.75rem; font-weight: 600; color: var(--status-success);">JSON Válido</span>
           </div>
-          <textarea id="json-input" class="form-input" style="height: 180px; font-family: var(--font-mono); font-size: 0.82rem; white-space: pre;">{"name":"Backpack Tools","version":1,"features":["offline","pwa","ts"],"active":true}</textarea>
+          <textarea id="json-input" class="form-input" style="height: 180px; font-family: var(--font-mono); font-size: 0.82rem; white-space: pre;">{"name":"Arsenal PDF","version":1,"features":["offline","pwa","ts"],"active":true}</textarea>
         </div>
 
-        <div style="display: flex; gap: 8px;">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <button class="tab-btn" id="btn-json-pretty" style="background: var(--bg-surface); border: 1px solid var(--border-color);">Formatar (2 espaços)</button>
           <button class="tab-btn" id="btn-json-minify" style="background: var(--bg-surface); border: 1px solid var(--border-color);">Minificar</button>
           <button class="tab-btn" id="btn-json-copy" style="background: var(--btn-primary-bg); color: var(--btn-primary-text); margin-left: auto;">Copiar</button>
@@ -72,7 +73,7 @@ export function renderDevTools(container: HTMLElement): void {
       <div id="tab-dev-hash" class="dev-pane" style="display: none;">
         <div class="form-group">
           <label class="form-label">Texto para Gerar Hash</label>
-          <input type="text" id="hash-input" class="form-input" value="BackpackTools2026" style="font-family: var(--font-mono);" />
+          <input type="text" id="hash-input" class="form-input" value="ArsenalPDF2026" style="font-family: var(--font-mono);" />
         </div>
 
         <div class="result-card" style="margin-bottom: 24px;">
@@ -111,10 +112,10 @@ export function renderDevTools(container: HTMLElement): void {
         </div>
 
         <div style="display: flex; gap: 8px; margin-bottom: 14px;">
-          <span id="jwt-status" style="font-size: 0.82rem; font-weight: 600; padding: 4px 10px; border-radius: var(--radius-xs); background: #DCFCE7; color: #166534;">Token Válido / Decodificado</span>
+          <span id="jwt-status" style="font-size: 0.82rem; font-weight: 600; padding: 4px 10px; border-radius: var(--radius-xs); background: var(--status-success-bg); color: var(--status-success);">Token Válido / Decodificado</span>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="grid-2-col">
           <div>
             <label class="form-label" style="font-size: 0.78rem; font-weight: 600;">Header (Cabeçalho)</label>
             <pre id="jwt-header-box" style="background: var(--bg-muted); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 10px; font-size: 0.78rem; font-family: var(--font-mono); min-height: 100px; overflow-x: auto;"></pre>
@@ -140,7 +141,7 @@ export function renderDevTools(container: HTMLElement): void {
 
         <div class="form-group">
           <label class="form-label">Texto de Teste</label>
-          <textarea id="regex-text" class="form-input" style="height: 90px; font-family: var(--font-mono); font-size: 0.85rem;">Contate-nos em contato@worktools.app ou suporte@backpack.io para mais detalhes.</textarea>
+          <textarea id="regex-text" class="form-input" style="height: 90px; font-family: var(--font-mono); font-size: 0.85rem;">Contate-nos em contato@arsenalpdf.app ou suporte@arsenalpdf.io para mais detalhes.</textarea>
         </div>
 
         <div class="result-card">
@@ -151,15 +152,9 @@ export function renderDevTools(container: HTMLElement): void {
     </div>
   `;
 
-  const btnBack = container.querySelector('#dev-btn-back') as HTMLButtonElement;
-  const btnFav = container.querySelector('#dev-btn-fav') as HTMLButtonElement;
   const tabs = container.querySelectorAll('.tab-btn');
 
-  btnBack.addEventListener('click', () => { window.location.hash = '#/'; });
-  btnFav.addEventListener('click', () => {
-    store.toggleFavorite('dev-tools');
-    btnFav.classList.toggle('active', store.getState().favorites.includes('dev-tools'));
-  });
+  bindToolHeader(container, { toolId: 'dev-tools', backBtnSelector: '#dev-btn-back', favBtnSelector: '#dev-btn-fav', fallbackHash: '#/utilitarios' });
 
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {

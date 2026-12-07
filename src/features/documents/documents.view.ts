@@ -1,4 +1,5 @@
 import { store } from '../../app/store';
+import { bindToolHeader } from '../../components/ToolHeader';
 
 export function renderDocumentsGenerator(container: HTMLElement): void {
   const isFav = store.getState().favorites.includes('documents-generator');
@@ -22,8 +23,8 @@ export function renderDocumentsGenerator(container: HTMLElement): void {
         </button>
       </div>
 
-      <!-- Grid de Templates (conforme mockup) -->
-      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 24px;">
+      <!-- Grid de Templates -->
+      <div class="grid-2-col" style="margin-bottom: 24px;">
         <div class="tool-card" data-template="contrato">
           <div class="tool-card-content">
             <div class="tool-icon-box">
@@ -122,19 +123,9 @@ export function renderDocumentsGenerator(container: HTMLElement): void {
     </div>
   `;
 
-  const btnBack = container.querySelector('#docs-btn-back') as HTMLButtonElement;
-  const btnFav = container.querySelector('#docs-btn-fav') as HTMLButtonElement;
   const btnPrint = container.querySelector('#btn-print-doc') as HTMLButtonElement;
 
-  btnBack.addEventListener('click', () => {
-    window.location.hash = '#/';
-  });
-
-  btnFav.addEventListener('click', () => {
-    store.toggleFavorite('documents-generator');
-    const updated = store.getState().favorites.includes('documents-generator');
-    btnFav.classList.toggle('active', updated);
-  });
+  bindToolHeader(container, { toolId: 'documents-generator', backBtnSelector: '#docs-btn-back', favBtnSelector: '#docs-btn-fav', fallbackHash: '#/utilitarios' });
 
   btnPrint.addEventListener('click', () => {
     const payer = (container.querySelector('#doc-payer') as HTMLInputElement).value;
@@ -147,7 +138,7 @@ export function renderDocumentsGenerator(container: HTMLElement): void {
         <!DOCTYPE html>
         <html>
         <head>
-          <title>Recibo de Pagamento - Backpack Tools</title>
+          <title>Recibo de Pagamento - Arsenal PDF</title>
           <style>
             body { font-family: 'Inter', sans-serif; padding: 40px; color: #0F172A; max-width: 700px; margin: 0 auto; line-height: 1.6; }
             .header { text-align: center; border-bottom: 2px solid #0F172A; padding-bottom: 16px; margin-bottom: 24px; }

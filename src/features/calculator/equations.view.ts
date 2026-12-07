@@ -1,5 +1,6 @@
 import { historyManager } from '../../core/history/history.manager';
 import { store } from '../../app/store';
+import { bindToolHeader } from '../../components/ToolHeader';
 
 export function renderEquationsCalculator(container: HTMLElement): void {
   const isFav = store.getState().favorites.includes('equations-calc');
@@ -65,7 +66,7 @@ export function renderEquationsCalculator(container: HTMLElement): void {
       <!-- Equação de 1º Grau -->
       <div id="tab-first-degree" style="display: none;">
         <div style="background: var(--bg-muted); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 18px; margin-bottom: 20px;">
-          <div style="display: flex; align-items: center; gap: 8px;">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             <input type="number" id="eq1-a" class="form-input" value="3" style="width: 70px; text-align: center;" />
             <span style="font-weight: 600;">x +</span>
             <input type="number" id="eq1-b" class="form-input" value="5" style="width: 70px; text-align: center;" />
@@ -89,15 +90,9 @@ export function renderEquationsCalculator(container: HTMLElement): void {
     </div>
   `;
 
-  const btnBack = container.querySelector('#eq-btn-back') as HTMLButtonElement;
-  const btnFav = container.querySelector('#eq-btn-fav') as HTMLButtonElement;
   const tabs = container.querySelectorAll('.tab-btn');
 
-  btnBack.addEventListener('click', () => { window.location.hash = '#/'; });
-  btnFav.addEventListener('click', () => {
-    store.toggleFavorite('equations-calc');
-    btnFav.classList.toggle('active', store.getState().favorites.includes('equations-calc'));
-  });
+  bindToolHeader(container, { toolId: 'equations-calc', backBtnSelector: '#eq-btn-back', favBtnSelector: '#eq-btn-fav', fallbackHash: '#/utilitarios' });
 
   const tabSecond = container.querySelector('#tab-second-degree') as HTMLElement;
   const tabFirst = container.querySelector('#tab-first-degree') as HTMLElement;

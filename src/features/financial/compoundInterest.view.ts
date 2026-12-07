@@ -1,5 +1,6 @@
 import { store } from '../../app/store';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
 
 export function renderCompoundInterest(container: HTMLElement): void {
   const isFav = store.getState().favorites.includes('compound-interest');
@@ -38,7 +39,7 @@ export function renderCompoundInterest(container: HTMLElement): void {
         </div>
       </div>
 
-      <div style="display: grid; grid-template-columns: 1fr 140px; gap: 8px;" class="form-group">
+      <div class="grid-field-pair--reverse form-group">
         <div>
           <label class="form-label">Taxa de Juros</label>
           <input type="number" id="ci-rate" class="form-input" value="10" step="0.1" />
@@ -52,7 +53,7 @@ export function renderCompoundInterest(container: HTMLElement): void {
         </div>
       </div>
 
-      <div style="display: grid; grid-template-columns: 1fr 140px; gap: 8px;" class="form-group">
+      <div class="grid-field-pair--reverse form-group">
         <div>
           <label class="form-label">Período de Investimento</label>
           <input type="number" id="ci-period" class="form-input" value="10" min="1" />
@@ -102,14 +103,7 @@ export function renderCompoundInterest(container: HTMLElement): void {
     </div>
   `;
 
-  const btnBack = container.querySelector('#ci-btn-back') as HTMLButtonElement;
-  const btnFav = container.querySelector('#ci-btn-fav') as HTMLButtonElement;
-
-  btnBack.addEventListener('click', () => { window.location.hash = '#/'; });
-  btnFav.addEventListener('click', () => {
-    store.toggleFavorite('compound-interest');
-    btnFav.classList.toggle('active', store.getState().favorites.includes('compound-interest'));
-  });
+  bindToolHeader(container, { toolId: 'compound-interest', backBtnSelector: '#ci-btn-back', favBtnSelector: '#ci-btn-fav', fallbackHash: '#/utilitarios' });
 
   const inInitial = container.querySelector('#ci-initial') as HTMLInputElement;
   const inMonthly = container.querySelector('#ci-monthly') as HTMLInputElement;

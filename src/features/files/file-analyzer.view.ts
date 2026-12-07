@@ -1,5 +1,7 @@
 import { FilesService } from './files.service';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
+import { showToast } from '../../components/Toast';
 
 export function renderFileAnalyzer(container: HTMLElement) {
   let selectedFile: File | null = null;
@@ -7,6 +9,7 @@ export function renderFileAnalyzer(container: HTMLElement) {
   let maxHexBytes = 512;
 
   container.innerHTML = `
+    <div class="tool-view-wrapper tool-view-wrapper--wide">
     <div class="tool-view-header">
       <div class="tool-header-left">
         <button class="btn-back" id="btn-back-analyzer" title="Voltar">
@@ -36,30 +39,30 @@ export function renderFileAnalyzer(container: HTMLElement) {
       </div>
 
       <!-- File Metadata Cards Grid -->
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 24px;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 14px; margin-bottom: 24px;">
         
         <!-- Format Card -->
-        <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px;">
+        <div style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px;">
           <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-tertiary); font-weight: 600; margin-bottom: 4px;">Formato Binário Real</div>
-          <div id="ana-real-format" style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">-</div>
+          <div id="ana-real-format" style="font-size: 1.15rem; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">-</div>
           <div id="ana-real-desc" style="font-size: 0.8rem; color: var(--text-secondary);">-</div>
           <div style="margin-top: 10px; font-size: 0.8rem;">
-            <span style="color: var(--text-tertiary);">MIME Detectado:</span> <code id="ana-real-mime" style="font-size: 0.8rem; background: var(--bg-page); padding: 2px 6px; border-radius: 4px;">-</code>
+            <span style="color: var(--text-tertiary);">MIME Detectado:</span> <code id="ana-real-mime" style="font-size: 0.8rem; background: var(--bg-surface); padding: 2px 6px; border-radius: 4px;">-</code>
           </div>
         </div>
 
         <!-- Size & Metrics Card -->
-        <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px;">
+        <div style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px;">
           <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-tertiary); font-weight: 600; margin-bottom: 4px;">Tamanho & Peso</div>
-          <div id="ana-size-formatted" style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">-</div>
+          <div id="ana-size-formatted" style="font-size: 1.15rem; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">-</div>
           <div id="ana-size-bytes" style="font-size: 0.8rem; color: var(--text-secondary);">-</div>
           <div style="margin-top: 10px; font-size: 0.8rem;">
-            <span style="color: var(--text-tertiary);">Modificado em:</span> <span id="ana-modified" style="color: var(--text-primary);">-</span>
+            <span style="color: var(--text-tertiary);">Modificado em:</span> <span id="ana-modified" style="color: var(--text-main);">-</span>
           </div>
         </div>
 
         <!-- Entropy Card -->
-        <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px;">
+        <div style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
             <span style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-tertiary); font-weight: 600;">Entropia de Shannon</span>
             <span id="ana-entropy-val" style="font-weight: 700; font-size: 1rem; color: var(--btn-primary-bg);">-</span>
@@ -86,7 +89,7 @@ export function renderFileAnalyzer(container: HTMLElement) {
               <option value="512" selected>512 bytes</option>
               <option value="1024">1024 bytes</option>
             </select>
-            <button class="btn-back" id="btn-ana-copy-hex" style="height: 32px; padding: 0 10px; font-size: 0.8rem;">
+            <button class="btn-secondary btn-sm" id="btn-ana-copy-hex">
               Copiar Hex
             </button>
           </div>
@@ -109,14 +112,16 @@ export function renderFileAnalyzer(container: HTMLElement) {
         </div>
       </div>
 
-      <button class="btn-back" id="btn-ana-reset" style="width: 100%; justify-content: center; height: 42px;">
+      <button class="btn-secondary" id="btn-ana-reset" style="width: 100%; justify-content: center; height: 42px;">
         Analisar Outro Arquivo
       </button>
 
     </div>
+    </div>
   `;
 
-  const btnBack = container.querySelector('#btn-back-analyzer') as HTMLButtonElement;
+  bindToolHeader(container, { toolId: 'file-analyzer', backBtnSelector: '#btn-back-analyzer', favBtnSelector: '#btn-fav-analyzer', fallbackHash: '#/utilitarios' });
+
   const dropzone = container.querySelector('#analyzer-dropzone') as HTMLDivElement;
   const fileInput = container.querySelector('#analyzer-file-input') as HTMLInputElement;
 
@@ -140,8 +145,6 @@ export function renderFileAnalyzer(container: HTMLElement) {
   const btnCopyHex = container.querySelector('#btn-ana-copy-hex') as HTMLButtonElement;
   const hexTbody = container.querySelector('#ana-hex-tbody') as HTMLTableSectionElement;
   const btnReset = container.querySelector('#btn-ana-reset') as HTMLButtonElement;
-
-  btnBack.addEventListener('click', () => { window.location.hash = ''; });
 
   btnReset.addEventListener('click', () => {
     setupArea.style.display = 'block';
@@ -250,7 +253,7 @@ export function renderFileAnalyzer(container: HTMLElement) {
       tr.style.borderBottom = '1px solid rgba(255, 255, 255, 0.03)';
       tr.innerHTML = `
         <td style="padding: 2px 8px; color: var(--text-tertiary);">${r.offset}</td>
-        <td style="padding: 2px 8px; color: var(--text-primary); letter-spacing: 0.5px;">${r.hex}</td>
+        <td style="padding: 2px 8px; color: var(--text-main); letter-spacing: 0.5px;">${r.hex}</td>
         <td style="padding: 2px 8px; color: #3b82f6;">${escapeHtml(r.ascii)}</td>
       `;
       hexTbody.appendChild(tr);
@@ -281,7 +284,7 @@ export function renderFileAnalyzer(container: HTMLElement) {
         btnCopyHex.style.color = '';
       }, 1800);
     } catch (err) {
-      alert('Falha ao copiar Hex Dump.');
+      showToast('Falha ao copiar Hex Dump.', 'error');
     }
   });
 }

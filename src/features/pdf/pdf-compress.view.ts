@@ -1,5 +1,7 @@
 import { PdfService } from './pdf.service';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
+import { showToast } from '../../components/Toast';
 
 function formatBytes(bytes: number, decimals = 2) {
   if (!+bytes) return '0 Bytes';
@@ -19,6 +21,7 @@ export function renderPdfCompress(container: HTMLElement) {
   let compressPreset: 'max' | 'balanced' | 'high' = 'balanced';
 
   container.innerHTML = `
+  <div class="tool-view-wrapper">
     <div class="tool-view-header">
       <div class="tool-header-left">
         <button class="btn-back" id="btn-back-pdf-comp" title="Voltar">
@@ -75,7 +78,7 @@ export function renderPdfCompress(container: HTMLElement) {
         </div>
       </div>
       
-      <div style="background-color: rgba(255,165,0,0.1); border-left: 3px solid orange; padding: 12px; border-radius: 4px; margin-bottom: 24px; font-size: 0.85rem; color: var(--text-secondary);">
+      <div style="background-color: var(--status-warning-bg); border-left: 3px solid var(--status-warning); padding: 12px; border-radius: 4px; margin-bottom: 24px; font-size: 0.85rem; color: var(--text-secondary);">
         <strong>Nota:</strong> Este processo rasteriza o documento. Isso reduz radicalmente o tamanho de PDFs escaneados ou cheios de imagens, mas os textos deixarão de ser selecionáveis.
       </div>
 
@@ -83,8 +86,8 @@ export function renderPdfCompress(container: HTMLElement) {
         Comprimindo páginas... <span id="pdf-comp-progress-count">0%</span>
       </div>
       
-      <div id="pdf-comp-success" style="display: none; background-color: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.2); padding: 16px; border-radius: 8px; margin-bottom: 24px; text-align: center;">
-        <div style="color: #22c55e; font-weight: bold; margin-bottom: 8px;">Concluído com Sucesso! 🎉</div>
+      <div id="pdf-comp-success" style="display: none; background-color: var(--status-success-bg); border: 1px solid var(--status-success); padding: 16px; border-radius: 8px; margin-bottom: 24px; text-align: center;">
+        <div style="color: var(--status-success); font-weight: bold; margin-bottom: 8px;">Concluído com Sucesso! 🎉</div>
         <div id="pdf-comp-success-stats" style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 16px;">Reduzido de X para Y</div>
         <button class="btn-primary" id="btn-pdf-comp-download" style="width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -97,13 +100,20 @@ export function renderPdfCompress(container: HTMLElement) {
         Comprimir PDF
       </button>
 
-      <button class="btn-back" id="btn-reset-pdf-comp" style="width: 100%; justify-content: center; margin-top: 12px; height: 44px;">
+      <button class="btn-secondary" id="btn-reset-pdf-comp" style="width: 100%; margin-top: 12px;">
         Trocar de Arquivo
       </button>
     </div>
+  </div>
   `;
 
-  const btnBack = container.querySelector('#btn-back-pdf-comp') as HTMLButtonElement;
+  bindToolHeader(container, {
+    toolId: 'pdf-compress',
+    backBtnSelector: '#btn-back-pdf-comp',
+    favBtnSelector: '#btn-fav-pdf-comp',
+    fallbackHash: '#/',
+  });
+
   const dropzone = container.querySelector('#pdf-comp-dropzone') as HTMLDivElement;
   const fileInput = container.querySelector('#pdf-comp-file-input') as HTMLInputElement;
   
@@ -136,8 +146,6 @@ export function renderPdfCompress(container: HTMLElement) {
   }
 
   btnDownload.addEventListener('click', downloadFile);
-
-  btnBack.addEventListener('click', () => { window.location.hash = ''; });
   
   btnReset.addEventListener('click', () => {
     setupArea.style.display = 'block';
@@ -179,7 +187,7 @@ export function renderPdfCompress(container: HTMLElement) {
   function handleFile(file: File) {
     const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
     if (!isPdf) {
-      alert('Por favor, selecione um arquivo PDF válido.');
+      showToast('Por favor, selecione um arquivo PDF válido.', 'error');
       return;
     }
     selectedFile = file;
@@ -251,7 +259,7 @@ export function renderPdfCompress(container: HTMLElement) {
       
     } catch (err: any) {
       console.error('Erro na compressão:', err);
-      alert(`Erro ao comprimir o PDF: ${err?.message || 'Falha no processamento'}`);
+      showToast(`Erro ao comprimir o PDF: ${err?.message || 'Falha no processamento'}`, 'error');
     } finally {
       isProcessing = false;
       btnExecute.disabled = false;

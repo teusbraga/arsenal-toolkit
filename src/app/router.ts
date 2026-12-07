@@ -53,7 +53,20 @@ import { renderDevTools } from '../features/devtools/devtools.view';
 import { renderGeneratorsView } from '../features/generators/generators.view';
 import { renderColorsView } from '../features/colors/colors.view';
 import { renderCategoryView } from '../features/categories/category.view';
-import { TOOLS_LIST } from './toolsRegistry';
+import { CATEGORIES_LIST, TOOLS_LIST } from './toolsRegistry';
+
+function normalizeText(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+const DEFAULT_CAT_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>`;
+
+function getCategoryIcon(categoryId: string): string {
+  return CATEGORIES_LIST.find((c) => c.id === categoryId)?.icon || DEFAULT_CAT_ICON;
+}
 
 export function initRouter(appContainer: HTMLElement): void {
   function handleRoute() {
@@ -63,7 +76,7 @@ export function initRouter(appContainer: HTMLElement): void {
     appContainer.innerHTML = '';
     window.scrollTo(0, 0);
 
-    if (hash === '#/' || hash === '' || hash === '#/categoria/pdf') {
+    if (hash === '#/' || hash === '' || hash === '#/pdf' || hash === '#/categoria/pdf') {
       renderDashboard(appContainer);
     } else if (hash === '#/calculadora-impostos') {
       renderTaxCalculator(appContainer);
@@ -186,113 +199,225 @@ export function initRouter(appContainer: HTMLElement): void {
 }
 
 function renderUtilitariosView(container: HTMLElement): void {
+  const utilCategories = CATEGORIES_LIST.filter((c) => c.id !== 'pdf').filter((c) =>
+    TOOLS_LIST.some((t) => t.category === c.id)
+  );
   const utilTools = TOOLS_LIST.filter((t) => t.category !== 'pdf');
 
   container.innerHTML = `
-    <div class="dashboard-hero">
-      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
-        <button class="btn-back" id="util-btn-back" title="Voltar">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
-          </svg>
-        </button>
-        <h1 class="hero-title" style="margin: 0; padding-top: 5px;">Utilitários do Arsenal</h1>
-      </div>
-      <p class="hero-subtitle" style="margin-left: 42px;">Todas as outras ferramentas disponíveis.</p>
-    </div>
-    
-    <div class="featured-grid">
-      ${utilTools.length === 0 ? '<p style="color: var(--text-secondary); margin-left: 42px;">Nenhuma ferramenta encontrada.</p>' : ''}
-      ${utilTools.map((tool) => `
-        <div class="tool-card" data-path="${tool.path}">
-          <div class="tool-card-content">
-            <div class="tool-icon-box">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="4" y="2" width="16" height="20" rx="2"/>
-                <line x1="8" y1="6" x2="16" y2="6"/>
-                <line x1="16" y1="14" x2="16" y2="18"/>
-                <path d="M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M8 18h.01M12 18h.01"/>
-              </svg>
-            </div>
-            <div class="tool-card-info">
-              <span class="tool-card-name">${tool.name}</span>
-              <span class="tool-card-desc">${tool.description}</span>
-            </div>
+    <div class="pdf-hub-container" style="gap: 24px;">
+      <section class="pdf-hub-hero" style="padding: 24px;">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
+          <button type="button" class="btn-back" id="util-btn-back" title="Voltar" aria-label="Voltar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+            </svg>
+          </button>
+          <div style="min-width: 0;">
+            <h1 class="hero-title" style="margin-bottom: 2px;">Utilitários do Arsenal</h1>
+            <p class="hero-subtitle">${utilTools.length} ferramentas organizadas em ${utilCategories.length} categorias, 100% no navegador.</p>
           </div>
-          <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="9 18 15 12 9 6"/>
-          </svg>
         </div>
-      `).join('')}
+
+        <div class="pdf-hub-search-wrapper">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="text" id="util-search-input" placeholder="Buscar entre os ${utilTools.length} utilitários..." autocomplete="off" aria-label="Buscar utilitários" />
+        </div>
+      </section>
+
+      <!-- Chips de Filtro por Categoria -->
+      <nav class="pdf-theme-nav" id="util-cat-chips" aria-label="Filtrar utilitários por categoria">
+        <button type="button" class="pdf-nav-chip active" data-cat="all">
+          <span>Todas</span>
+          <span class="chip-count">${utilTools.length}</span>
+        </button>
+        ${utilCategories.map((cat) => {
+          const count = utilTools.filter((t) => t.category === cat.id).length;
+          return `
+            <button type="button" class="pdf-nav-chip" data-cat="${cat.id}">
+              <span>${cat.name}</span>
+              <span class="chip-count">${count}</span>
+            </button>
+          `;
+        }).join('')}
+      </nav>
+
+      <!-- Seções Agrupadas por Categoria -->
+      <div id="util-sections-wrapper" style="display: flex; flex-direction: column; gap: 28px; min-width: 0;">
+        ${utilCategories.map((cat) => {
+          const tools = utilTools.filter((t) => t.category === cat.id);
+          return `
+            <section class="util-category-section" data-cat-section="${cat.id}" style="display: flex; flex-direction: column; gap: 14px; min-width: 0;">
+              <header style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color); flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                  <div class="category-icon-box" style="width: 34px; height: 34px;">
+                    ${cat.icon}
+                  </div>
+                  <div style="min-width: 0;">
+                    <h2 style="font-size: 1.02rem; font-weight: 700; color: var(--text-main); margin: 0;">${cat.name}</h2>
+                    <p style="font-size: 0.78rem; color: var(--text-secondary); margin: 0;">${cat.desc}</p>
+                  </div>
+                </div>
+                <span class="pdf-hub-badge">${tools.length} ${tools.length === 1 ? 'item' : 'itens'}</span>
+              </header>
+
+              <div class="featured-grid">
+                ${tools.map((tool) => `
+                  <a href="${tool.path}" class="tool-card util-tool-card" data-search="${normalizeText(`${tool.name} ${tool.description} ${cat.name}`)}">
+                    <div class="tool-card-content">
+                      <div class="tool-icon-box">
+                        ${cat.icon}
+                      </div>
+                      <div class="tool-card-info">
+                        <span class="tool-card-name">${tool.name}</span>
+                        <span class="tool-card-desc">${tool.description}</span>
+                      </div>
+                    </div>
+                    <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="9 18 15 12 9 6"/>
+                    </svg>
+                  </a>
+                `).join('')}
+              </div>
+            </section>
+          `;
+        }).join('')}
+      </div>
+
+      <div id="util-empty-state" class="pdf-search-empty" style="display: none;">
+        <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">Nenhum utilitário encontrado</h3>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0;">Altere o filtro de categoria ou limpe a busca.</p>
+      </div>
     </div>
   `;
 
   container.querySelector('#util-btn-back')?.addEventListener('click', () => {
-    window.history.back();
+    store.goBack('#/');
   });
 
-  container.querySelectorAll('.tool-card').forEach((el) => {
-    el.addEventListener('click', () => {
-      const path = el.getAttribute('data-path');
-      if (path) {
-        window.location.hash = path;
+  let activeCat = 'all';
+  const searchInput = container.querySelector('#util-search-input') as HTMLInputElement;
+  const emptyState = container.querySelector('#util-empty-state') as HTMLElement;
+  const sections = container.querySelectorAll<HTMLElement>('.util-category-section');
+  const chips = container.querySelectorAll<HTMLButtonElement>('#util-cat-chips .pdf-nav-chip');
+
+  function applyUtilFilters() {
+    const query = normalizeText(searchInput.value.trim());
+    let totalVisible = 0;
+
+    sections.forEach((sec) => {
+      const secCat = sec.getAttribute('data-cat-section');
+      const catMatches = activeCat === 'all' || secCat === activeCat;
+      if (!catMatches) {
+        sec.style.display = 'none';
+        return;
       }
+
+      let secVisible = 0;
+      sec.querySelectorAll<HTMLElement>('.util-tool-card').forEach((card) => {
+        const haystack = card.getAttribute('data-search') || '';
+        const match = !query || haystack.includes(query);
+        card.style.display = match ? 'flex' : 'none';
+        if (match) {
+          secVisible++;
+          totalVisible++;
+        }
+      });
+
+      sec.style.display = secVisible === 0 ? 'none' : 'flex';
+    });
+
+    emptyState.style.display = totalVisible === 0 ? 'block' : 'none';
+  }
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      activeCat = chip.getAttribute('data-cat') || 'all';
+      chips.forEach((c) => c.classList.toggle('active', c === chip));
+      applyUtilFilters();
     });
   });
+
+  searchInput.addEventListener('input', applyUtilFilters);
 }
 
 function renderFavoritesView(container: HTMLElement): void {
-  const favIds = store.getState().favorites;
-  const favTools = TOOLS_LIST.filter((t) => favIds.includes(t.id));
+  const state = store.getState();
+  const favTools = TOOLS_LIST.filter((t) => state.favorites.includes(t.id));
+  const recentTools = state.recentTools
+    .map((id) => TOOLS_LIST.find((t) => t.id === id))
+    .filter((t): t is NonNullable<typeof t> => Boolean(t));
 
   container.innerHTML = `
-    <div class="dashboard-hero">
-      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
-        <button class="btn-back" id="fav-btn-back" title="Voltar">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
-          </svg>
-        </button>
-        <h1 class="hero-title" style="margin-bottom: 0;">Meus Favoritos</h1>
-      </div>
-      <p class="hero-subtitle">Acesso rápido às suas ferramentas marcadas com estrela.</p>
-    </div>
-
-    ${favTools.length === 0 ? `
-      <div style="padding: 40px; text-align: center; color: var(--text-secondary); background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
-        Nenhuma ferramenta favoritada ainda. Clique no ícone de estrela (☆) no topo de qualquer ferramenta para fixá-la aqui.
-      </div>
-    ` : `
-      <div class="featured-grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
-        ${favTools.map((tool) => `
-          <div class="tool-card" data-path="${tool.path}">
-            <div class="tool-card-content">
-              <div class="tool-icon-box">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                </svg>
-              </div>
-              <div class="tool-card-info">
-                <span class="tool-card-name">${tool.name}</span>
-                <span class="tool-card-desc">${tool.description}</span>
-              </div>
-            </div>
-            <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="9 18 15 12 9 6"/>
+    <div class="pdf-hub-container" style="gap: 24px;">
+      <div class="dashboard-hero" style="margin-bottom: 0;">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+          <button type="button" class="btn-back" id="fav-btn-back" title="Voltar" aria-label="Voltar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
             </svg>
+          </button>
+          <div style="min-width: 0;">
+            <h1 class="hero-title" style="margin-bottom: 2px;">Meus Favoritos</h1>
+            <p class="hero-subtitle">Acesso rápido às suas ferramentas marcadas com estrela.</p>
           </div>
-        `).join('')}
+        </div>
       </div>
-    `}
+
+      ${favTools.length === 0 ? `
+        <div style="padding: 36px 24px; text-align: center; color: var(--text-secondary); background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+          <p style="margin-bottom: 16px;">Nenhuma ferramenta favoritada ainda. Clique no ícone de estrela (☆) no topo de qualquer ferramenta para fixá-la aqui.</p>
+          <a href="#/" class="btn-primary" style="width: auto; display: inline-flex;">Explorar Ferramentas PDF</a>
+        </div>
+      ` : `
+        <div class="grid-cards-auto">
+          ${favTools.map((tool) => `
+            <a href="${tool.path}" class="tool-card">
+              <div class="tool-card-content">
+                <div class="tool-icon-box">
+                  ${getCategoryIcon(tool.category)}
+                </div>
+                <div class="tool-card-info">
+                  <span class="tool-card-name">${tool.name}</span>
+                  <span class="tool-card-desc">${tool.description}</span>
+                </div>
+              </div>
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </a>
+          `).join('')}
+        </div>
+      `}
+
+      ${recentTools.length > 0 ? `
+        <section style="margin-top: 8px;">
+          <h2 class="section-title" style="margin: 8px 0 14px 0;">Acessadas Recentemente</h2>
+          <div class="grid-cards-auto">
+            ${recentTools.slice(0, 6).map((tool) => `
+              <a href="${tool.path}" class="tool-card">
+                <div class="tool-card-content">
+                  <div class="tool-icon-box">
+                    ${getCategoryIcon(tool.category)}
+                  </div>
+                  <div class="tool-card-info">
+                    <span class="tool-card-name">${tool.name}</span>
+                    <span class="tool-card-desc">${tool.categoryName}</span>
+                  </div>
+                </div>
+                <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </a>
+            `).join('')}
+          </div>
+        </section>
+      ` : ''}
+    </div>
   `;
 
   const btnBack = container.querySelector('#fav-btn-back') as HTMLButtonElement | null;
-  btnBack?.addEventListener('click', () => { window.location.hash = '#/'; });
-
-  container.querySelectorAll('.tool-card').forEach((el) => {
-    el.addEventListener('click', () => {
-      const path = el.getAttribute('data-path');
-      if (path) window.location.hash = path;
-    });
-  });
+  btnBack?.addEventListener('click', () => { store.goBack('#/'); });
 }

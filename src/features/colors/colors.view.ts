@@ -1,5 +1,6 @@
 import { store } from '../../app/store';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
 
 // Funções auxiliares de cores
 function hexToRgb(hex: string): [number, number, number] {
@@ -105,7 +106,7 @@ export function renderColorsView(container: HTMLElement): void {
 
       <!-- Tab 2: Contrast Checker WCAG -->
       <div id="tab-col-contrast" class="col-pane" style="display: none;">
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+        <div class="grid-2-col" style="margin-bottom: 16px;">
           <div class="form-group">
             <label class="form-label">Cor do Texto (Foreground)</label>
             <div style="display: flex; gap: 6px;">
@@ -148,7 +149,7 @@ export function renderColorsView(container: HTMLElement): void {
 
       <!-- Tab 3: Gradientes CSS -->
       <div id="tab-col-gradient" class="col-pane" style="display: none;">
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;">
+        <div class="grid-2-col" style="margin-bottom: 14px;">
           <div>
             <label class="form-label">Cor Inicial</label>
             <input type="color" id="grad-c1" value="#0F172A" style="width: 100%; height: 40px; padding: 0; border: 1px solid var(--border-color); border-radius: var(--radius-xs); cursor: pointer;" />
@@ -180,7 +181,7 @@ export function renderColorsView(container: HTMLElement): void {
 
       <!-- Tab 4: Box Shadow -->
       <div id="tab-col-shadow" class="col-pane" style="display: none;">
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+        <div class="grid-2-col" style="margin-bottom: 10px;">
           <div>
             <label class="form-label">Offset X: <span id="sh-x-val">0px</span></label>
             <input type="range" id="sh-x" min="-50" max="50" value="0" style="width: 100%;" />
@@ -215,15 +216,9 @@ export function renderColorsView(container: HTMLElement): void {
     </div>
   `;
 
-  const btnBack = container.querySelector('#col-btn-back') as HTMLButtonElement;
-  const btnFav = container.querySelector('#col-btn-fav') as HTMLButtonElement;
   const tabs = container.querySelectorAll('.tab-btn');
 
-  btnBack.addEventListener('click', () => { window.location.hash = '#/'; });
-  btnFav.addEventListener('click', () => {
-    store.toggleFavorite('colors-tools');
-    btnFav.classList.toggle('active', store.getState().favorites.includes('colors-tools'));
-  });
+  bindToolHeader(container, { toolId: 'colors-tools', backBtnSelector: '#col-btn-back', favBtnSelector: '#col-btn-fav', fallbackHash: '#/utilitarios' });
 
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {

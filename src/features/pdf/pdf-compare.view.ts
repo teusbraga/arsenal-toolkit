@@ -1,6 +1,8 @@
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorker from 'pdfjs-dist/legacy/build/pdf.worker.mjs?url';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
+import { showToast } from '../../components/Toast';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
 
@@ -15,6 +17,7 @@ export function renderPdfCompare(container: HTMLElement) {
   let sliderPercent = 50;
 
   container.innerHTML = `
+  <div class="tool-view-wrapper tool-view-wrapper--wide">
     <div class="tool-view-header">
       <div class="tool-header-left">
         <button class="btn-back" id="btn-back-pdfcompare" title="Voltar">
@@ -33,14 +36,14 @@ export function renderPdfCompare(container: HTMLElement) {
         Selecione dois documentos PDF para analisar alterações, cláusulas alteradas, assinaturas e diferenças visuais.
       </p>
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-bottom: 24px;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 20px; margin-bottom: 24px;">
         
         <!-- Dropzone File A (Original) -->
         <div class="dropzone-box" id="dropzone-doc-a" style="border: 2px dashed var(--border-color); border-radius: 12px; padding: 28px 16px; text-align: center; cursor: pointer; transition: all 0.2s ease;">
           <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(59, 130, 246, 0.1); color: #3b82f6; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
           </div>
-          <div style="font-weight: 700; color: var(--text-primary); font-size: 1.05rem;" id="label-name-a">Documento 1 (Original)</div>
+          <div style="font-weight: 700; color: var(--text-main); font-size: 1.05rem;" id="label-name-a">Documento 1 (Original)</div>
           <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;" id="label-info-a">Clique ou arraste o arquivo original / Versão A</div>
           <input type="file" id="input-file-a" accept="application/pdf" style="display: none;" />
         </div>
@@ -50,7 +53,7 @@ export function renderPdfCompare(container: HTMLElement) {
           <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(168, 85, 247, 0.1); color: #a855f7; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="10 13 14 17 20 11"/></svg>
           </div>
-          <div style="font-weight: 700; color: var(--text-primary); font-size: 1.05rem;" id="label-name-b">Documento 2 (Alterado)</div>
+          <div style="font-weight: 700; color: var(--text-main); font-size: 1.05rem;" id="label-name-b">Documento 2 (Alterado)</div>
           <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;" id="label-info-b">Clique ou arraste a nova versão / Versão B</div>
           <input type="file" id="input-file-b" accept="application/pdf" style="display: none;" />
         </div>
@@ -58,7 +61,7 @@ export function renderPdfCompare(container: HTMLElement) {
       </div>
 
       <div style="text-align: center;">
-        <button class="btn-primary" id="btn-start-compare" style="width: auto; min-width: 240px; height: 44px; font-size: 0.95rem; font-weight: 600; opacity: 0.5; pointer-events: none; margin: 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+        <button class="btn-primary" id="btn-start-compare" style="width: auto; min-width: min(240px, 100%); height: 44px; font-size: 0.95rem; font-weight: 600; opacity: 0.5; pointer-events: none; margin: 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8"/><path d="m9 17 3 3 3-3"/><path d="m3 14 6-6 4 4 8-8"/></svg>
           Comparar Documentos
         </button>
@@ -76,26 +79,26 @@ export function renderPdfCompare(container: HTMLElement) {
         <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
           <!-- Page Nav -->
           <div style="display: flex; align-items: center; gap: 6px; background: var(--bg-page); border: 1px solid var(--border-color); border-radius: 8px; padding: 4px 8px;">
-            <button class="btn-back" id="btn-page-prev" style="height: 28px; width: 28px; padding: 0; display: flex; align-items: center; justify-content: center;" title="Página Anterior">
+            <button class="btn-secondary btn-icon-sm" id="btn-page-prev" title="Página Anterior">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
             </button>
-            <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary); padding: 0 4px;" id="compare-page-indicator">
+            <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-main); padding: 0 4px;" id="compare-page-indicator">
               Página 1 de 1
             </span>
-            <button class="btn-back" id="btn-page-next" style="height: 28px; width: 28px; padding: 0; display: flex; align-items: center; justify-content: center;" title="Próxima Página">
+            <button class="btn-secondary btn-icon-sm" id="btn-page-next" title="Próxima Página">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
             </button>
           </div>
 
           <!-- Diff Metric Badge -->
           <div id="compare-diff-badge" style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: var(--bg-page); border: 1px solid var(--border-color); color: var(--text-secondary);">
-            <span style="width: 8px; height: 8px; border-radius: 50%; background: #22c55e;"></span>
+            <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--status-success);"></span>
             <span id="compare-diff-text">Calculando diferenças...</span>
           </div>
         </div>
 
         <!-- Center: Comparison Mode Tabs -->
-        <div class="segmented-tabs" style="height: 36px; padding: 2px;">
+        <div class="segmented-tabs" style="max-width: 100%; padding: 2px;">
           <button class="tab-btn active" id="tab-mode-side">Lado a Lado</button>
           <button class="tab-btn" id="tab-mode-diff">Sobreposição (Diff)</button>
           <button class="tab-btn" id="tab-mode-slider">Cortina / Slider</button>
@@ -104,7 +107,7 @@ export function renderPdfCompare(container: HTMLElement) {
 
         <!-- Right: Actions -->
         <div>
-          <button class="btn-back" id="btn-compare-reset" style="height: 36px; padding: 0 12px; font-size: 0.85rem;">
+          <button class="btn-secondary btn-sm" id="btn-compare-reset">
             Trocar Arquivos
           </button>
         </div>
@@ -112,18 +115,18 @@ export function renderPdfCompare(container: HTMLElement) {
       </div>
 
       <!-- Comparison Viewports Container -->
-      <div id="compare-viewport-container" style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; min-height: 520px; display: flex; justify-content: center; align-items: flex-start; overflow-x: auto;">
+      <div id="compare-viewport-container" style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; min-height: 520px; display: flex; justify-content: center; align-items: flex-start; overflow-x: auto;">
         
         <!-- 1. Side by Side View -->
-        <div id="view-side-by-side" style="display: flex; gap: 24px; justify-content: center; width: 100%; flex-wrap: wrap;">
-          <div style="flex: 1; min-width: 300px; max-width: 520px; text-align: center;">
+        <div id="view-side-by-side" style="display: flex; gap: 20px; justify-content: center; width: 100%; flex-wrap: wrap;">
+          <div style="flex: 1 1 280px; min-width: 0; max-width: 520px; width: 100%; text-align: center;">
             <div style="font-size: 0.8rem; font-weight: 700; color: #3b82f6; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;" id="badge-title-a">Original (V1)</div>
             <div style="border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.06); display: inline-block; max-width: 100%;">
               <canvas id="canvas-doc-a" style="max-width: 100%; height: auto; display: block;"></canvas>
             </div>
           </div>
 
-          <div style="flex: 1; min-width: 300px; max-width: 520px; text-align: center;">
+          <div style="flex: 1 1 280px; min-width: 0; max-width: 520px; width: 100%; text-align: center;">
             <div style="font-size: 0.8rem; font-weight: 700; color: #a855f7; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;" id="badge-title-b">Alterado (V2)</div>
             <div style="border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.06); display: inline-block; max-width: 100%;">
               <canvas id="canvas-doc-b" style="max-width: 100%; height: auto; display: block;"></canvas>
@@ -133,7 +136,7 @@ export function renderPdfCompare(container: HTMLElement) {
 
         <!-- 2. Diff Overlay View -->
         <div id="view-diff-overlay" style="display: none; text-align: center; width: 100%;">
-          <div style="margin-bottom: 12px; display: inline-flex; align-items: center; gap: 14px; background: var(--bg-page); border: 1px solid var(--border-color); padding: 6px 14px; border-radius: 8px; font-size: 0.8rem; color: var(--text-secondary);">
+          <div style="margin-bottom: 12px; display: inline-flex; align-items: center; flex-wrap: wrap; gap: 14px; background: var(--bg-page); border: 1px solid var(--border-color); padding: 6px 14px; border-radius: 8px; font-size: 0.8rem; color: var(--text-secondary);">
             <div style="display: flex; align-items: center; gap: 6px;">
               <span style="display: inline-block; width: 12px; height: 12px; background: #ef4444; border-radius: 2px;"></span>
               <span>Elementos Diferentes / Alterados</span>
@@ -151,9 +154,9 @@ export function renderPdfCompare(container: HTMLElement) {
 
         <!-- 3. Curtain Slider View -->
         <div id="view-curtain-slider" style="display: none; text-align: center; width: 100%;">
-          <div style="margin-bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 12px;">
+          <div style="margin-bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;">
             <span style="font-size: 0.8rem; font-weight: 600; color: #3b82f6;">Doc 1 (Original)</span>
-            <input type="range" id="compare-slider-control" min="0" max="100" value="50" style="width: 220px; cursor: pointer;" />
+            <input type="range" id="compare-slider-control" min="0" max="100" value="50" style="width: min(220px, 45vw); cursor: pointer;" />
             <span style="font-size: 0.8rem; font-weight: 600; color: #a855f7;">Doc 2 (Alterado)</span>
           </div>
 
@@ -170,7 +173,7 @@ export function renderPdfCompare(container: HTMLElement) {
         <!-- 4. Text Diff View -->
         <div id="view-text-diff" style="display: none; width: 100%; max-width: 900px;">
           <div style="margin-bottom: 14px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
-            <span style="background: rgba(34, 197, 94, 0.15); color: #16a34a; padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; font-weight: 600;">
+            <span style="background: var(--status-success-bg); color: var(--status-success); padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; font-weight: 600;">
               + Texto Inserido (Doc 2)
             </span>
             <span style="background: rgba(239, 68, 68, 0.15); color: #ef4444; padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; font-weight: 600;">
@@ -178,7 +181,7 @@ export function renderPdfCompare(container: HTMLElement) {
             </span>
           </div>
 
-          <div id="text-diff-content" style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: 8px; padding: 18px; font-family: 'Consolas', 'Courier New', monospace; font-size: 0.85rem; line-height: 1.8; white-space: pre-wrap; word-break: break-word; min-height: 300px;">
+          <div id="text-diff-content" style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: 8px; padding: 18px; font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.8; white-space: pre-wrap; word-break: break-word; min-height: 300px;">
             Carregando comparação de texto da página...
           </div>
         </div>
@@ -186,10 +189,17 @@ export function renderPdfCompare(container: HTMLElement) {
       </div>
 
     </div>
+  </div>
   `;
 
+  bindToolHeader(container, {
+    toolId: 'pdf-compare',
+    backBtnSelector: '#btn-back-pdfcompare',
+    favBtnSelector: '#btn-fav-pdfcompare',
+    fallbackHash: '#/',
+  });
+
   // Selectors
-  const btnBack = container.querySelector('#btn-back-pdfcompare') as HTMLButtonElement;
   const setupArea = container.querySelector('#pdfcompare-setup-area') as HTMLDivElement;
   const workspaceArea = container.querySelector('#pdfcompare-workspace-area') as HTMLDivElement;
 
@@ -236,9 +246,6 @@ export function renderPdfCompare(container: HTMLElement) {
   const sliderControl = container.querySelector('#compare-slider-control') as HTMLInputElement;
 
   const textDiffContent = container.querySelector('#text-diff-content') as HTMLDivElement;
-
-  // Back button
-  btnBack.addEventListener('click', () => { window.location.hash = ''; });
 
   // Reset
   function resetAll() {
@@ -296,7 +303,7 @@ export function renderPdfCompare(container: HTMLElement) {
 
   function handleSelectA(file: File) {
     if (!file.name.toLowerCase().endsWith('.pdf')) {
-      alert('Por favor, selecione um arquivo PDF.');
+      showToast('Por favor, selecione um arquivo PDF.', 'error');
       return;
     }
     fileA = file;
@@ -308,7 +315,7 @@ export function renderPdfCompare(container: HTMLElement) {
 
   function handleSelectB(file: File) {
     if (!file.name.toLowerCase().endsWith('.pdf')) {
-      alert('Por favor, selecione um arquivo PDF.');
+      showToast('Por favor, selecione um arquivo PDF.', 'error');
       return;
     }
     fileB = file;
@@ -364,7 +371,7 @@ export function renderPdfCompare(container: HTMLElement) {
 
     } catch (err: any) {
       console.error(err);
-      alert('Não foi possível carregar os documentos para comparação. Verifique se algum deles está protegido por senha.');
+      showToast('Não foi possível carregar os documentos para comparação. Verifique se algum deles está protegido por senha.', 'error');
     } finally {
       btnStart.innerHTML = `
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8"/><path d="m9 17 3 3 3-3"/><path d="m3 14 6-6 4 4 8-8"/></svg>

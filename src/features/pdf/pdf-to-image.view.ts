@@ -1,5 +1,7 @@
 import { PdfService } from './pdf.service';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
+import { showToast } from '../../components/Toast';
 
 export function renderPdfToImage(container: HTMLElement) {
   let isProcessing = false;
@@ -7,6 +9,7 @@ export function renderPdfToImage(container: HTMLElement) {
   let imageFormat: 'image/jpeg' | 'image/png' = 'image/jpeg';
 
   container.innerHTML = `
+  <div class="tool-view-wrapper">
     <div class="tool-view-header">
       <div class="tool-header-left">
         <button class="btn-back" id="btn-back-pdf-img" title="Voltar">
@@ -53,13 +56,20 @@ export function renderPdfToImage(container: HTMLElement) {
         Converter e Baixar ZIP
       </button>
 
-      <button class="btn-back" id="btn-reset-pdf-img" style="width: 100%; justify-content: center; margin-top: 12px; height: 44px;">
+      <button class="btn-secondary" id="btn-reset-pdf-img" style="width: 100%; margin-top: 12px;">
         Trocar de Arquivo
       </button>
     </div>
+  </div>
   `;
 
-  const btnBack = container.querySelector('#btn-back-pdf-img') as HTMLButtonElement;
+  bindToolHeader(container, {
+    toolId: 'pdf-to-image',
+    backBtnSelector: '#btn-back-pdf-img',
+    favBtnSelector: '#btn-fav-pdf-img',
+    fallbackHash: '#/',
+  });
+
   const dropzone = container.querySelector('#pdf-img-dropzone') as HTMLDivElement;
   const fileInput = container.querySelector('#pdf-img-file-input') as HTMLInputElement;
   
@@ -73,8 +83,6 @@ export function renderPdfToImage(container: HTMLElement) {
   
   const btnExecute = container.querySelector('#btn-pdf-img-execute') as HTMLButtonElement;
   const btnReset = container.querySelector('#btn-reset-pdf-img') as HTMLButtonElement;
-
-  btnBack.addEventListener('click', () => { window.location.hash = ''; });
   
   btnReset.addEventListener('click', () => {
     setupArea.style.display = 'block';
@@ -111,7 +119,7 @@ export function renderPdfToImage(container: HTMLElement) {
 
   function handleFile(file: File) {
     if (file.type !== 'application/pdf') {
-      alert('Por favor, selecione um arquivo PDF válido.');
+      showToast('Por favor, selecione um arquivo PDF válido.', 'error');
       return;
     }
     selectedFile = file;
@@ -156,7 +164,7 @@ export function renderPdfToImage(container: HTMLElement) {
       
     } catch (err) {
       console.error(err);
-      alert('Erro ao converter o PDF em imagens.');
+      showToast('Erro ao converter o PDF em imagens.', 'error');
     } finally {
       isProcessing = false;
       btnExecute.disabled = false;

@@ -1,5 +1,6 @@
 import { store } from '../../app/store';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
 
 export function renderFinancingCalculator(container: HTMLElement): void {
   const isFav = store.getState().favorites.includes('financing-calc');
@@ -38,7 +39,7 @@ export function renderFinancingCalculator(container: HTMLElement): void {
         </div>
       </div>
 
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;" class="form-group">
+      <div class="grid-2-col form-group">
         <div>
           <label class="form-label">Taxa de Juros Anual (% a.a.)</label>
           <input type="number" id="fin-interest-rate" class="form-input" value="10.5" step="0.1" />
@@ -50,7 +51,7 @@ export function renderFinancingCalculator(container: HTMLElement): void {
       </div>
 
       <!-- Comparativo Lado a Lado SAC vs Price -->
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px;">
+      <div class="grid-2-col" style="margin-top: 24px;">
         <!-- Tabela SAC -->
         <div class="result-card" style="margin-top: 0; border-top: 3px solid var(--text-main);">
           <div class="result-header">Tabela SAC (Decrescente)</div>
@@ -94,23 +95,16 @@ export function renderFinancingCalculator(container: HTMLElement): void {
         </div>
       </div>
 
-      <div class="result-card" style="margin-top: 16px; background: #F0FDF4; border-color: #BBF7D0;">
+      <div class="result-card" style="margin-top: 16px; background: var(--status-success-bg); border-color: var(--status-success);">
         <div class="result-row">
-          <span class="result-label" style="color: #166534; font-weight: 600;">Economia da Tabela SAC sobre a PRICE:</span>
-          <span class="result-value highlight" id="fin-savings" style="color: #166534;">R$ 219.600,00</span>
+          <span class="result-label" style="color: var(--status-success); font-weight: 600;">Economia da Tabela SAC sobre a PRICE:</span>
+          <span class="result-value highlight" id="fin-savings" style="color: var(--status-success);">R$ 219.600,00</span>
         </div>
       </div>
     </div>
   `;
 
-  const btnBack = container.querySelector('#fin-btn-back') as HTMLButtonElement;
-  const btnFav = container.querySelector('#fin-btn-fav') as HTMLButtonElement;
-
-  btnBack.addEventListener('click', () => { window.location.hash = '#/'; });
-  btnFav.addEventListener('click', () => {
-    store.toggleFavorite('financing-calc');
-    btnFav.classList.toggle('active', store.getState().favorites.includes('financing-calc'));
-  });
+  bindToolHeader(container, { toolId: 'financing-calc', backBtnSelector: '#fin-btn-back', favBtnSelector: '#fin-btn-fav', fallbackHash: '#/utilitarios' });
 
   const inTotal = container.querySelector('#fin-total-val') as HTMLInputElement;
   const inDown = container.querySelector('#fin-down-payment') as HTMLInputElement;

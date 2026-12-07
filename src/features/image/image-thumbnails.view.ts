@@ -1,6 +1,8 @@
 import JSZip from 'jszip';
 import { ImageService, ThumbnailOptions } from './image.service';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
+import { showToast } from '../../components/Toast';
 
 interface PresetItem {
   id: string;
@@ -31,6 +33,7 @@ export function renderImageThumbnails(container: HTMLElement) {
   let isGenerating = false;
 
   container.innerHTML = `
+    <div class="tool-view-wrapper tool-view-wrapper--wide">
     <div class="tool-view-header">
       <div class="tool-header-left">
         <button class="btn-back" id="btn-back-img-thumb" title="Voltar">
@@ -58,7 +61,7 @@ export function renderImageThumbnails(container: HTMLElement) {
       <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; margin-bottom: 20px;">
         <label class="form-label" style="margin-bottom: 12px; font-weight: 600;">Selecione o Formato / Rede Social:</label>
         
-        <div id="img-thumb-preset-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin-bottom: 16px;">
+        <div id="img-thumb-preset-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr)); gap: 10px; margin-bottom: 16px;">
           <!-- Preset buttons injected here -->
         </div>
 
@@ -83,8 +86,8 @@ export function renderImageThumbnails(container: HTMLElement) {
         <div id="img-thumb-bg-options" style="display: none; margin-top: 12px; align-items: center; gap: 12px; flex-wrap: wrap;">
           <label class="form-label" style="margin: 0; font-size: 0.85rem;">Cor do Fundo:</label>
           <input type="color" id="img-thumb-bg-color" value="#ffffff" style="border: 1px solid var(--border-color); border-radius: 4px; height: 32px; width: 48px; padding: 2px; cursor: pointer; background: transparent;" />
-          <button class="btn-back" id="btn-bg-black" style="height: 30px; font-size: 0.75rem; padding: 0 10px;">Preto</button>
-          <button class="btn-back" id="btn-bg-white" style="height: 30px; font-size: 0.75rem; padding: 0 10px;">Branco</button>
+          <button class="btn-secondary btn-sm" id="btn-bg-black">Preto</button>
+          <button class="btn-secondary btn-sm" id="btn-bg-white">Branco</button>
         </div>
       </div>
 
@@ -102,26 +105,28 @@ export function renderImageThumbnails(container: HTMLElement) {
       <!-- Action buttons -->
       <div style="display: flex; flex-direction: column; gap: 10px;">
         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-          <button class="btn-primary" id="btn-img-thumb-download" style="flex: 2; min-width: 200px;">
+          <button class="btn-primary" id="btn-img-thumb-download" style="flex: 2; min-width: min(200px, 100%); margin-top: 0;">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             Baixar Esta Miniatura
           </button>
           
-          <button class="btn-primary" id="btn-img-thumb-all-zip" style="flex: 1.5; min-width: 180px; background: #475569; border-color: #475569;">
+          <button class="btn-secondary" id="btn-img-thumb-all-zip" style="flex: 1.5; min-width: min(180px, 100%); height: 44px; font-weight: 600;">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
             Baixar Pacote com Todas (.ZIP)
           </button>
         </div>
 
-        <button class="btn-back" id="btn-reset-img-thumb" style="width: 100%; justify-content: center; height: 42px;">
+        <button class="btn-secondary" id="btn-reset-img-thumb" style="width: 100%; justify-content: center; height: 42px;">
           Trocar Imagem
         </button>
       </div>
 
     </div>
+    </div>
   `;
 
-  const btnBack = container.querySelector('#btn-back-img-thumb') as HTMLButtonElement;
+  bindToolHeader(container, { toolId: 'image-thumbnails', backBtnSelector: '#btn-back-img-thumb', favBtnSelector: '#btn-fav-img-thumb', fallbackHash: '#/utilitarios' });
+
   const dropzone = container.querySelector('#img-thumb-dropzone') as HTMLDivElement;
   const fileInput = container.querySelector('#img-thumb-file-input') as HTMLInputElement;
 
@@ -147,26 +152,24 @@ export function renderImageThumbnails(container: HTMLElement) {
   const btnDownloadAllZip = container.querySelector('#btn-img-thumb-all-zip') as HTMLButtonElement;
   const btnReset = container.querySelector('#btn-reset-img-thumb') as HTMLButtonElement;
 
-  btnBack.addEventListener('click', () => { window.location.hash = ''; });
-
   // Render presets
   PRESETS.forEach((preset, index) => {
     const btn = document.createElement('button');
-    btn.className = `btn-back preset-card ${index === 0 ? 'active-preset' : ''}`;
+    btn.className = `preset-card ${index === 0 ? 'active-preset' : ''}`;
     btn.style.display = 'flex';
     btn.style.flexDirection = 'column';
     btn.style.alignItems = 'flex-start';
     btn.style.padding = '10px 12px';
     btn.style.height = 'auto';
-    btn.style.border = index === 0 ? '2px solid var(--btn-primary-bg)' : '1px solid var(--border-color)';
+    btn.style.border = index === 0 ? '2px solid var(--border-focus)' : '1px solid var(--border-color)';
     btn.style.borderRadius = '6px';
-    btn.style.background = index === 0 ? 'rgba(0, 102, 255, 0.05)' : 'var(--bg-page)';
+    btn.style.background = index === 0 ? 'var(--theme-blue-light)' : 'var(--bg-page)';
     btn.style.textAlign = 'left';
 
     btn.innerHTML = `
-      <span style="font-size: 0.7rem; color: var(--text-tertiary); text-transform: uppercase; font-weight: 600;">${preset.category}</span>
-      <strong style="font-size: 0.85rem; color: var(--text-primary); margin: 2px 0;">${preset.name}</strong>
-      <span style="font-size: 0.75rem; color: var(--text-secondary);">${preset.width} x ${preset.height} px</span>
+      <span style="font-size: 0.75rem; color: var(--text-tertiary); text-transform: uppercase; font-weight: 600;">${preset.category}</span>
+      <strong style="font-size: 0.85rem; color: var(--text-main); margin: 2px 0;">${preset.name}</strong>
+      <span style="font-size: 0.78rem; color: var(--text-secondary);">${preset.width} x ${preset.height} px</span>
     `;
 
     btn.addEventListener('click', () => {
@@ -212,7 +215,7 @@ export function renderImageThumbnails(container: HTMLElement) {
 
   function handleFile(file: File) {
     if (!file.type.startsWith('image/')) {
-      alert('Por favor, selecione um arquivo de imagem válido (JPG, PNG ou WebP).');
+      showToast('Por favor, selecione um arquivo de imagem válido (JPG, PNG ou WebP).', 'error');
       return;
     }
     selectedFile = file;
@@ -354,7 +357,7 @@ export function renderImageThumbnails(container: HTMLElement) {
       );
     } catch (err) {
       console.error(err);
-      alert('Erro ao gerar o pacote ZIP com todas as miniaturas.');
+      showToast('Erro ao gerar o pacote ZIP com todas as miniaturas.', 'error');
     } finally {
       btnDownloadAllZip.disabled = false;
       btnDownloadAllZip.innerHTML = originalText;

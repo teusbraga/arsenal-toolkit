@@ -1,0 +1,674 @@
+{
+  "AGRESSIVE_ENGINE_PPTX.ts": {
+    "mtime": 1793572552.5222638,
+    "seen": 1796266994.058368,
+    "ast_hash": "bf5d1dedc4b84fde578a94e2021b9c09",
+    "semantic_hash": "bf5d1dedc4b84fde578a94e2021b9c09"
+  },
+  "_CHECKPOINTS/checkpoint_v1_hybrid_boxes/AGRESSIVE_ENGINE_PPTX.ts": {
+    "mtime": 1793572552.5222638,
+    "seen": 1796266994.058378,
+    "ast_hash": "bf5d1dedc4b84fde578a94e2021b9c09",
+    "semantic_hash": "bf5d1dedc4b84fde578a94e2021b9c09"
+  },
+  "_CHECKPOINTS/checkpoint_v1_hybrid_boxes/box-detector.ts": {
+    "mtime": 1793572552.5222638,
+    "seen": 1796266994.0583835,
+    "ast_hash": "bc96a2c843e36522e60ca97559b7dac3",
+    "semantic_hash": "bc96a2c843e36522e60ca97559b7dac3"
+  },
+  "_CHECKPOINTS/checkpoint_v1_hybrid_boxes/hybrid-office.service.ts": {
+    "mtime": 1793572552.526264,
+    "seen": 1796266994.0583882,
+    "ast_hash": "0a4c0de1f9f30992d1aa547bc804549b",
+    "semantic_hash": "0a4c0de1f9f30992d1aa547bc804549b"
+  },
+  "_CHECKPOINTS/checkpoint_v1_hybrid_boxes/office.service.ts": {
+    "mtime": 1793572552.526264,
+    "seen": 1796266994.0583925,
+    "ast_hash": "95ba048e55e9a0ad25e97a74edf58b02",
+    "semantic_hash": "95ba048e55e9a0ad25e97a74edf58b02"
+  },
+  "_CHECKPOINTS/checkpoint_v1_hybrid_boxes/pdf-to-pptx.view.ts": {
+    "mtime": 1793572552.526264,
+    "seen": 1796266994.0583966,
+    "ast_hash": "17858cd178625d619aa71d9251bcd90f",
+    "semantic_hash": "17858cd178625d619aa71d9251bcd90f"
+  },
+  "_CHECKPOINTS/checkpoint_v1_hybrid_boxes/pdf-to-word.view.ts": {
+    "mtime": 1793572552.526264,
+    "seen": 1796266994.0584013,
+    "ast_hash": "9a5c145f0d88883ec9ab566c3915b416",
+    "semantic_hash": "9a5c145f0d88883ec9ab566c3915b416"
+  },
+  "_CHECKPOINTS/checkpoint_v2_colors_fonts/box-detector.ts": {
+    "mtime": 1793572552.526264,
+    "seen": 1796266994.0584054,
+    "ast_hash": "bc96a2c843e36522e60ca97559b7dac3",
+    "semantic_hash": "bc96a2c843e36522e60ca97559b7dac3"
+  },
+  "_CHECKPOINTS/checkpoint_v2_colors_fonts/hybrid-office.service.ts": {
+    "mtime": 1793572552.526264,
+    "seen": 1796266994.0584095,
+    "ast_hash": "98bb281ed006fe064e02eeb49862a73f",
+    "semantic_hash": "98bb281ed006fe064e02eeb49862a73f"
+  },
+  "_CHECKPOINTS/checkpoint_v2_colors_fonts/office.service.ts": {
+    "mtime": 1793572552.526264,
+    "seen": 1796266994.0584135,
+    "ast_hash": "95ba048e55e9a0ad25e97a74edf58b02",
+    "semantic_hash": "95ba048e55e9a0ad25e97a74edf58b02"
+  },
+  "_CHECKPOINTS/checkpoint_v2_colors_fonts/pdf-to-pptx.view.ts": {
+    "mtime": 1793572552.526264,
+    "seen": 1796266994.058418,
+    "ast_hash": "17858cd178625d619aa71d9251bcd90f",
+    "semantic_hash": "17858cd178625d619aa71d9251bcd90f"
+  },
+  "_CHECKPOINTS/checkpoint_v2_colors_fonts/pdf-to-word.view.ts": {
+    "mtime": 1793572552.526264,
+    "seen": 1796266994.0584223,
+    "ast_hash": "9a5c145f0d88883ec9ab566c3915b416",
+    "semantic_hash": "9a5c145f0d88883ec9ab566c3915b416"
+  },
+  "package.json": {
+    "mtime": 1795632004.5019333,
+    "seen": 1796266994.0584261,
+    "ast_hash": "8d7900a091ef940aa0ae7794369cea47",
+    "semantic_hash": "8d7900a091ef940aa0ae7794369cea47"
+  },
+  "scripts/create-icons.cjs": {
+    "mtime": 1793572552.530264,
+    "seen": 1796266994.05843,
+    "ast_hash": "39d3f19818c1a48f314139f3f84f585d",
+    "semantic_hash": "39d3f19818c1a48f314139f3f84f585d"
+  },
+  "src/app/router.ts": {
+    "mtime": 1796609466.9410305,
+    "seen": 1796609805.1635826,
+    "ast_hash": "6a9d37635a3b431528ab70bb3c8a4310",
+    "semantic_hash": ""
+  },
+  "src/app/store.ts": {
+    "mtime": 1796607877.7930126,
+    "seen": 1796609805.1635942,
+    "ast_hash": "e4fa7070de210fdd3f6a1c81bcf22de7",
+    "semantic_hash": ""
+  },
+  "src/app/toolsRegistry.ts": {
+    "mtime": 1795632942.6579192,
+    "seen": 1796266994.0584414,
+    "ast_hash": "1f3a598ddb82f7ab2f29b75962265a5b",
+    "semantic_hash": "1f3a598ddb82f7ab2f29b75962265a5b"
+  },
+  "src/components/AdSlot.ts": {
+    "mtime": 1796607877.9050174,
+    "seen": 1796609805.1636088,
+    "ast_hash": "49ddb3e025aa6e1f3f0fd52d9c4ac545",
+    "semantic_hash": ""
+  },
+  "src/components/layout/BottomNav.ts": {
+    "mtime": 1796607908.7622988,
+    "seen": 1796609805.163636,
+    "ast_hash": "e7d4ba6ffe4496f073c840fdbd828214",
+    "semantic_hash": ""
+  },
+  "src/components/layout/Header.ts": {
+    "mtime": 1796607908.8183012,
+    "seen": 1796609805.1636426,
+    "ast_hash": "0e651e5c52f1a9045bb5f03f149a7787",
+    "semantic_hash": ""
+  },
+  "src/components/layout/Sidebar.ts": {
+    "mtime": 1796607908.7262974,
+    "seen": 1796609805.1636524,
+    "ast_hash": "65b51392a265389614782b9a476895eb",
+    "semantic_hash": ""
+  },
+  "src/core/history/history.manager.ts": {
+    "mtime": 1793572552.530264,
+    "seen": 1796266994.058461,
+    "ast_hash": "2fb132d72e222de48614e838aa5782fc",
+    "semantic_hash": "2fb132d72e222de48614e838aa5782fc"
+  },
+  "src/core/history/history.types.ts": {
+    "mtime": 1793572552.530264,
+    "seen": 1796266994.0584671,
+    "ast_hash": "2d46d884d4bcca2b07a6b72d440995c2",
+    "semantic_hash": "2d46d884d4bcca2b07a6b72d440995c2"
+  },
+  "src/features/calculator/basic.view.ts": {
+    "mtime": 1796608013.2988048,
+    "seen": 1796609805.1636834,
+    "ast_hash": "cf92b9217351b377449aed32ec1d4a49",
+    "semantic_hash": ""
+  },
+  "src/features/calculator/equations.view.ts": {
+    "mtime": 1796608049.624418,
+    "seen": 1796609805.163691,
+    "ast_hash": "531ab5dc6c1b2678d43d84a25690888c",
+    "semantic_hash": ""
+  },
+  "src/features/calculator/fractions.view.ts": {
+    "mtime": 1796608049.800426,
+    "seen": 1796609805.1636984,
+    "ast_hash": "3e291dcd43e74fc384d34957ebbdc235",
+    "semantic_hash": ""
+  },
+  "src/features/calculator/graphPlotter.view.ts": {
+    "mtime": 1796608092.938367,
+    "seen": 1796609805.1637092,
+    "ast_hash": "5ac171f215eadeaaddda56caf2760bef",
+    "semantic_hash": ""
+  },
+  "src/features/calculator/matrices.view.ts": {
+    "mtime": 1796608071.453397,
+    "seen": 1796609805.1637182,
+    "ast_hash": "3a5c757dd9c4c5ced19d2020066359d1",
+    "semantic_hash": ""
+  },
+  "src/features/calculator/percentage.view.ts": {
+    "mtime": 1796608071.5894032,
+    "seen": 1796609805.1637278,
+    "ast_hash": "7316a1d4ae1b281b964f7500613cef69",
+    "semantic_hash": ""
+  },
+  "src/features/calculator/ruleOfThree.view.ts": {
+    "mtime": 1796608071.317391,
+    "seen": 1796609805.1637356,
+    "ast_hash": "af87bc753659f487da8f345636472662",
+    "semantic_hash": ""
+  },
+  "src/features/calculator/salary.view.ts": {
+    "mtime": 1796608092.4063427,
+    "seen": 1796609805.1637452,
+    "ast_hash": "bdf92112447e6f80bdd96e3180dc2b7f",
+    "semantic_hash": ""
+  },
+  "src/features/calculator/scientific.view.ts": {
+    "mtime": 1796608049.4564106,
+    "seen": 1796609805.1637902,
+    "ast_hash": "b3ddd73810ad83278b5720bf83ded0e0",
+    "semantic_hash": ""
+  },
+  "src/features/calculator/statistics.view.ts": {
+    "mtime": 1796608092.586351,
+    "seen": 1796609805.1638002,
+    "ast_hash": "260976de4559a892f58fb0236657972d",
+    "semantic_hash": ""
+  },
+  "src/features/calculator/tax.view.ts": {
+    "mtime": 1796608092.6863554,
+    "seen": 1796609805.163808,
+    "ast_hash": "c31a1146624c0f6d32c5a7a2aa97b955",
+    "semantic_hash": ""
+  },
+  "src/features/categories/category.view.ts": {
+    "mtime": 1796607965.8767326,
+    "seen": 1796609805.163816,
+    "ast_hash": "416f00747d1fdb6ce61348fcbd28978f",
+    "semantic_hash": ""
+  },
+  "src/features/colors/colors.view.ts": {
+    "mtime": 1796608188.8787608,
+    "seen": 1796609805.1638224,
+    "ast_hash": "4faaad89a7912ecbcaa6c8587247fedb",
+    "semantic_hash": ""
+  },
+  "src/features/converters/currency.view.ts": {
+    "mtime": 1796608110.063144,
+    "seen": 1796609805.1638298,
+    "ast_hash": "26309786b17663b9040be799f92d4b7f",
+    "semantic_hash": ""
+  },
+  "src/features/converters/dates.view.ts": {
+    "mtime": 1796608110.2511525,
+    "seen": 1796609805.163838,
+    "ast_hash": "bcec6d15ab6a6bc1a1ee30c760617fc6",
+    "semantic_hash": ""
+  },
+  "src/features/converters/units.view.ts": {
+    "mtime": 1796608133.040192,
+    "seen": 1796609805.1638455,
+    "ast_hash": "f8ae604ff51811ba7023ae86f7582850",
+    "semantic_hash": ""
+  },
+  "src/features/dashboard/dashboard.view.ts": {
+    "mtime": 1795632948.0823758,
+    "seen": 1796266994.0585327,
+    "ast_hash": "109a08e99069ca546b91cd309e3a910c",
+    "semantic_hash": "109a08e99069ca546b91cd309e3a910c"
+  },
+  "src/features/devtools/devtools.view.ts": {
+    "mtime": 1796608210.2957537,
+    "seen": 1796609805.163861,
+    "ast_hash": "2f62faca3a7782b7a77ff540574d51ae",
+    "semantic_hash": ""
+  },
+  "src/features/documents/documents.view.ts": {
+    "mtime": 1796608188.406739,
+    "seen": 1796609805.1638687,
+    "ast_hash": "dd10addad33fda1f55b90d5271148747",
+    "semantic_hash": ""
+  },
+  "src/features/excel/excel.service.ts": {
+    "mtime": 1793572552.5342638,
+    "seen": 1796266994.0585647,
+    "ast_hash": "6f6c2e69c4a7e5f857b226dd4f4b7c7e",
+    "semantic_hash": "6f6c2e69c4a7e5f857b226dd4f4b7c7e"
+  },
+  "src/features/excel/mini-excel.view.ts": {
+    "mtime": 1796608569.9190485,
+    "seen": 1796609805.16389,
+    "ast_hash": "8661c7d3619d8728f7a24eb5eef10a75",
+    "semantic_hash": ""
+  },
+  "src/features/files/file-analyzer.view.ts": {
+    "mtime": 1796608362.4571917,
+    "seen": 1796609805.1639,
+    "ast_hash": "96a1f6c79c77541f17b71549ef4f91bd",
+    "semantic_hash": ""
+  },
+  "src/features/files/file-checksum.view.ts": {
+    "mtime": 1796608464.451622,
+    "seen": 1796609805.16391,
+    "ast_hash": "da4dd06d216ae2f1844a465af6910cce",
+    "semantic_hash": ""
+  },
+  "src/features/files/files.service.ts": {
+    "mtime": 1793572552.5342638,
+    "seen": 1796266994.058582,
+    "ast_hash": "b48522d215542dc4cc79490fd09cf10c",
+    "semantic_hash": "b48522d215542dc4cc79490fd09cf10c"
+  },
+  "src/features/financial/billSplit.view.ts": {
+    "mtime": 1796608133.4042084,
+    "seen": 1796609805.1639261,
+    "ast_hash": "bb56d64e1b060a1d24bcfcf2c465b1ad",
+    "semantic_hash": ""
+  },
+  "src/features/financial/cashVsInstallment.view.ts": {
+    "mtime": 1796608133.8722298,
+    "seen": 1796609805.1639352,
+    "ast_hash": "ed0f38ba73eab6cd1d8e3f2015aea6e9",
+    "semantic_hash": ""
+  },
+  "src/features/financial/compoundInterest.view.ts": {
+    "mtime": 1796608134.4562566,
+    "seen": 1796609805.1639426,
+    "ast_hash": "72f727775f589ac2b918e8960e16b703",
+    "semantic_hash": ""
+  },
+  "src/features/financial/financing.view.ts": {
+    "mtime": 1796608134.8642752,
+    "seen": 1796609805.1639519,
+    "ast_hash": "677355b3539ca61b75b9d9c199110530",
+    "semantic_hash": ""
+  },
+  "src/features/fitness/fitness.view.ts": {
+    "mtime": 1796609631.4584506,
+    "seen": 1796609805.1639583,
+    "ast_hash": "568be396c9567920af9a9c5b76f3cb74",
+    "semantic_hash": ""
+  },
+  "src/features/generators/generators.view.ts": {
+    "mtime": 1796610146.536836,
+    "seen": 1796610216.137142,
+    "ast_hash": "fd9f587313ea42e79e03a552caa0b90c",
+    "semantic_hash": ""
+  },
+  "src/features/image/image-base64.view.ts": {
+    "mtime": 1796608338.733723,
+    "seen": 1796609805.1639729,
+    "ast_hash": "775009eb322080ca6c7331e624c52888",
+    "semantic_hash": ""
+  },
+  "src/features/image/image-compress.view.ts": {
+    "mtime": 1796608249.4443676,
+    "seen": 1796609805.1639807,
+    "ast_hash": "ba435b3a450366679816d5695568eb4c",
+    "semantic_hash": ""
+  },
+  "src/features/image/image-convert.view.ts": {
+    "mtime": 1796608266.5277777,
+    "seen": 1796609805.1639874,
+    "ast_hash": "09101067891211f03083e9e65a5c7f5f",
+    "semantic_hash": ""
+  },
+  "src/features/image/image-resize.view.ts": {
+    "mtime": 1796608338.641725,
+    "seen": 1796609805.1639957,
+    "ast_hash": "0d20a30a952193673df7d339da018d8b",
+    "semantic_hash": ""
+  },
+  "src/features/image/image-thumbnails.view.ts": {
+    "mtime": 1796608307.1825366,
+    "seen": 1796609805.1640036,
+    "ast_hash": "babbe9ed9e9aca02a589d1717e99d83d",
+    "semantic_hash": ""
+  },
+  "src/features/image/image.service.ts": {
+    "mtime": 1793572552.5342638,
+    "seen": 1796266994.058628,
+    "ast_hash": "67b4dc07ad916c7fdecf6d2808daf062",
+    "semantic_hash": "67b4dc07ad916c7fdecf6d2808daf062"
+  },
+  "src/features/pdf/box-detector.ts": {
+    "mtime": 1793572552.5342638,
+    "seen": 1796266994.0586352,
+    "ast_hash": "bc96a2c843e36522e60ca97559b7dac3",
+    "semantic_hash": "bc96a2c843e36522e60ca97559b7dac3"
+  },
+  "src/features/pdf/dwg-to-pdf.service.ts": {
+    "mtime": 1795632873.7200909,
+    "seen": 1796266994.058639,
+    "ast_hash": "e0ff074d833de5a2a7f2aa4a8945724c",
+    "semantic_hash": "e0ff074d833de5a2a7f2aa4a8945724c"
+  },
+  "src/features/pdf/dwg-to-pdf.view.ts": {
+    "mtime": 1796609470.0731308,
+    "seen": 1796609805.164038,
+    "ast_hash": "b8067f9cb54268270bee5f809137a7ea",
+    "semantic_hash": ""
+  },
+  "src/features/pdf/excel-to-pdf.view.ts": {
+    "mtime": 1796609469.605116,
+    "seen": 1796609805.1640468,
+    "ast_hash": "e0371d3f9acfd0aca7adc85968c5f636",
+    "semantic_hash": ""
+  },
+  "src/features/pdf/hybrid-office.service.ts": {
+    "mtime": 1793572552.538264,
+    "seen": 1796266994.0586503,
+    "ast_hash": "aa1532e7c82e8e3838a099bfa1464b13",
+    "semantic_hash": "aa1532e7c82e8e3838a099bfa1464b13"
+  },
+  "src/features/pdf/image-to-pdf.view.ts": {
+    "mtime": 1796609468.5610824,
+    "seen": 1796609805.1640658,
+    "ast_hash": "9a83d14e5e42833477b6f8ecdb33fd54",
+    "semantic_hash": ""
+  },
+  "src/features/pdf/office.service.ts": {
+    "mtime": 1793572552.538264,
+    "seen": 1796266994.0586612,
+    "ast_hash": "fc66a0c0715a52849465c056f41b9c25",
+    "semantic_hash": "fc66a0c0715a52849465c056f41b9c25"
+  },
+  "src/features/pdf/pdf-compare.view.ts": {
+    "mtime": 1796609470.6091478,
+    "seen": 1796609805.1640823,
+    "ast_hash": "4dabddaf6b7d654f44706ba5957ea8cc",
+    "semantic_hash": ""
+  },
+  "src/features/pdf/pdf-compress.view.ts": {
+    "mtime": 1796609467.9770637,
+    "seen": 1796609805.1640897,
+    "ast_hash": "dd5dda4d50d179b975b46be676e32465",
+    "semantic_hash": ""
+  },
+  "src/features/pdf/pdf-edit.view.ts": {
+    "mtime": 1796609631.8744648,
+    "seen": 1796609805.1640968,
+    "ast_hash": "5277c8dcccf2ef650b0293f445b8a2a0",
+    "semantic_hash": ""
+  },
+  "src/features/pdf/pdf-extract.view.ts": {
+    "mtime": 1796609467.54905,
+    "seen": 1796609805.164104,
+    "ast_hash": "5f069bf1a806e6c0f8eb8103e90dcb45",
+    "semantic_hash": ""
+  },
+  "src/features/pdf/pdf-lock.view.ts": {
+    "mtime": 1796609470.237136,
+    "seen": 1796609805.1641114,
+    "ast_hash": "62857cb45985205a899aba14910e27ab",
+    "semantic_hash": ""
+  },
+  "src/features/pdf/pdf-merge.view.ts": {
+    "mtime": 1796609467.357044,
+    "seen": 1796609805.1641192,
+    "ast_hash": "f38f507f4071857532b2f6c5a9db21e3",
+    "semantic_hash": ""
+  },
+  "src/features/pdf/pdf-metadata.view.ts": {
+    "mtime": 1796609468.2130713,
+    "seen": 1796609805.1641262,
+    "ast_hash": "1716b96b7bb44083b2cd055b543c73af",
+    "semantic_hash": ""
+  },
+  "src/features/pdf/pdf-organize.view.ts": {
+    "mtime": 1796609467.8410594,
+    "seen": 1796609805.1641335,
+    "ast_hash": "f5477e5b84166c1a512ca92f79baae95",
+    "semantic_hash": ""
+  },
+  "src/features/pdf/pdf-to-dwg.service.ts": {
+    "mtime": 1795632311.5119977,
+    "seen": 1796266994.0586958,
+    "ast_hash": "0b4f021d81da1d3050f716c17c848343",
+    "semantic_hash": "0b4f021d81da1d3050f716c17c848343"
+  },
+  "src/features/pdf/pdf-to-dwg.view.ts": {
+    "mtime": 1796609469.9131255,
+    "seen": 1796609805.16415,
+    "ast_hash": "5cbf1b1bfe8cebb92d99a0cff46f7fc5",
+    "semantic_hash": ""
+  },
+  "src/features/pdf/pdf-to-excel.view.ts": {
+    "mtime": 1796609469.1211002,
+    "seen": 1796609805.1641588,
+    "ast_hash": "0cd647b18708dd9c8d48371802ac4024",
+    "semantic_hash": ""
+  },
+  "src/features/pdf/pdf-to-image.view.ts": {
+    "mtime": 1796609468.357076,
+    "seen": 1796609805.164169,
+    "ast_hash": "bbe84098b8b6a3bb0616cc714d25f058",
+    "semantic_hash": ""
+  },
+  "src/features/pdf/pdf-to-pptx.view.ts": {
+    "mtime": 1796609469.297106,
+    "seen": 1796609805.1641803,
+    "ast_hash": "ab793e85669b8dd4c52e3910d74c31c6",
+    "semantic_hash": ""
+  },
+  "src/features/pdf/pdf-to-text.view.ts": {
+    "mtime": 1796609468.7290878,
+    "seen": 1796609805.1641893,
+    "ast_hash": "fd5bfbccda36045539e27db78dbced82",
+    "semantic_hash": ""
+  },
+  "src/features/pdf/pdf-to-word.view.ts": {
+    "mtime": 1796609468.8770926,
+    "seen": 1796609805.1641974,
+    "ast_hash": "aa6661104266f1669e393062c51d834f",
+    "semantic_hash": ""
+  },
+  "src/features/pdf/pdf-unlock.view.ts": {
+    "mtime": 1796609470.4011412,
+    "seen": 1796609805.1642065,
+    "ast_hash": "3d6c1608355179fb9189f3e15e9a9eb0",
+    "semantic_hash": ""
+  },
+  "src/features/pdf/pdf.service.ts": {
+    "mtime": 1796268698.6393194,
+    "seen": 1796609805.1642256,
+    "ast_hash": "9d886b9c3db5485e03ef5cfcfbf66f00",
+    "semantic_hash": ""
+  },
+  "src/features/pdf/pdf.view.ts": {
+    "mtime": 1796609467.1930387,
+    "seen": 1796609805.1642354,
+    "ast_hash": "1aaaca4edf4b3366fa1892f8de98821b",
+    "semantic_hash": ""
+  },
+  "src/features/pdf/text-to-pdf.view.ts": {
+    "mtime": 1796609469.7851214,
+    "seen": 1796609805.1642442,
+    "ast_hash": "57f919f7087de9da83f063b914b3eae6",
+    "semantic_hash": ""
+  },
+  "src/features/pdf/word-to-pdf.service.ts": {
+    "mtime": 1793572552.538264,
+    "seen": 1796266994.0587378,
+    "ast_hash": "7d57f18e496121484c52893d67231e67",
+    "semantic_hash": "7d57f18e496121484c52893d67231e67"
+  },
+  "src/features/pdf/word-to-pdf.view.ts": {
+    "mtime": 1796609469.4891121,
+    "seen": 1796609805.16426,
+    "ast_hash": "512e3f65986e7a5c278711cdde866b16",
+    "semantic_hash": ""
+  },
+  "src/features/text/text.view.ts": {
+    "mtime": 1796608170.8139265,
+    "seen": 1796609805.1642659,
+    "ast_hash": "15107481258a82a564663ff1145814dd",
+    "semantic_hash": ""
+  },
+  "src/main.ts": {
+    "mtime": 1796607908.8983045,
+    "seen": 1796609805.1642745,
+    "ast_hash": "8b5169bb00170fea6189f8b5020ba86e",
+    "semantic_hash": ""
+  },
+  "src/polyfills.ts": {
+    "mtime": 1793572552.538264,
+    "seen": 1796266994.0587628,
+    "ast_hash": "2c1f1b5080503afdcec054318cf15522",
+    "semantic_hash": "2c1f1b5080503afdcec054318cf15522"
+  },
+  "src/vite-env.d.ts": {
+    "mtime": 1793572552.542264,
+    "seen": 1796266994.0587666,
+    "ast_hash": "11ecfcbd6f7344db8ce9e9ae76e70a6c",
+    "semantic_hash": "11ecfcbd6f7344db8ce9e9ae76e70a6c"
+  },
+  "tsconfig.json": {
+    "mtime": 1793572552.542264,
+    "seen": 1796266994.0587704,
+    "ast_hash": "0c2b982d5cbdcfe6d404a15ec24bfa6f",
+    "semantic_hash": "0c2b982d5cbdcfe6d404a15ec24bfa6f"
+  },
+  "vercel.json": {
+    "mtime": 1793572552.542264,
+    "seen": 1796266994.058774,
+    "ast_hash": "dffb788deb04239aa0b0d14a733d7e6f",
+    "semantic_hash": "dffb788deb04239aa0b0d14a733d7e6f"
+  },
+  "vite.config.ts": {
+    "mtime": 1796607908.9343061,
+    "seen": 1796609805.1643145,
+    "ast_hash": "e566970dbdd2798c357ece833b75219c",
+    "semantic_hash": ""
+  },
+  "GEMINI.md": {
+    "mtime": 1793572552.5222638,
+    "seen": 1796266994.0587816,
+    "ast_hash": "ff8282bd3aac14f72ec5e63f0ef789ef",
+    "semantic_hash": "ff8282bd3aac14f72ec5e63f0ef789ef"
+  },
+  "PLANO_EDICAO_VETORIAL_PDF.md": {
+    "mtime": 1796266491.484547,
+    "seen": 1796266994.0587854,
+    "ast_hash": "c77e61ec695e3a09d82de2a5d3caacbc",
+    "semantic_hash": "c77e61ec695e3a09d82de2a5d3caacbc"
+  },
+  "PLANO_TEXT_TO_PDF.md": {
+    "mtime": 1793572552.5222638,
+    "seen": 1796266994.0587895,
+    "ast_hash": "763044ea1493a838c57940377a3568c9",
+    "semantic_hash": "763044ea1493a838c57940377a3568c9"
+  },
+  "TODO_BUGS.md": {
+    "mtime": 1793572552.5222638,
+    "seen": 1796266994.0587933,
+    "ast_hash": "9d6a7ce96d0908140c8cffa5cc51075b",
+    "semantic_hash": "9d6a7ce96d0908140c8cffa5cc51075b"
+  },
+  "_CHECKPOINTS/checkpoint_v1_hybrid_boxes/README.md": {
+    "mtime": 1793572552.5222638,
+    "seen": 1796266994.0587971,
+    "ast_hash": "a4e74a9782bd3f5060917c89f8b35cdc",
+    "semantic_hash": "a4e74a9782bd3f5060917c89f8b35cdc"
+  },
+  "_CHECKPOINTS/checkpoint_v2_colors_fonts/README.md": {
+    "mtime": 1793572552.526264,
+    "seen": 1796266994.0588012,
+    "ast_hash": "a635f8f8f0d684a93d6124936c50c463",
+    "semantic_hash": "a635f8f8f0d684a93d6124936c50c463"
+  },
+  "index.html": {
+    "mtime": 1796607718.3549132,
+    "seen": 1796609805.164368,
+    "ast_hash": "bbf67212a1a30feb711386bf762e5230",
+    "semantic_hash": ""
+  },
+  "public/favicon.svg": {
+    "mtime": 1796607718.3349125,
+    "seen": 1796609805.164379,
+    "ast_hash": "19332e253752e5e20922c9a784e52011",
+    "semantic_hash": ""
+  },
+  "public/icons/icon-192.png": {
+    "mtime": 1793572552.526264,
+    "seen": 1796266994.0588126,
+    "ast_hash": "59e82c184bc076f8bc751e254e395684",
+    "semantic_hash": "59e82c184bc076f8bc751e254e395684"
+  },
+  "public/icons/icon-512.png": {
+    "mtime": 1793572552.530264,
+    "seen": 1796266994.0588164,
+    "ast_hash": "8c8a7f07baf9d322909e02a05ff3d7f7",
+    "semantic_hash": "8c8a7f07baf9d322909e02a05ff3d7f7"
+  },
+  "public/icons/maskable.png": {
+    "mtime": 1793572552.530264,
+    "seen": 1796266994.0588202,
+    "ast_hash": "8c8a7f07baf9d322909e02a05ff3d7f7",
+    "semantic_hash": "8c8a7f07baf9d322909e02a05ff3d7f7"
+  },
+  "public/logo.jpg": {
+    "mtime": 1793572552.530264,
+    "seen": 1796266994.0588243,
+    "ast_hash": "cb8d998d8daccdfb131f329cebdf05f8",
+    "semantic_hash": "cb8d998d8daccdfb131f329cebdf05f8"
+  },
+  "src/components/Toast.ts": {
+    "mtime": 1796607877.7130094,
+    "seen": 1796609805.1636186,
+    "ast_hash": "92a53e52520ca380688106dac21dd58a",
+    "semantic_hash": ""
+  },
+  "src/components/ToolHeader.ts": {
+    "mtime": 1796607877.7490108,
+    "seen": 1796609805.163627,
+    "ast_hash": "2224cb9e090146c888448bd5464c02ee",
+    "semantic_hash": ""
+  },
+  "src/features/pdf/pdf-vector-patch.service.ts": {
+    "mtime": 1796268684.1397042,
+    "seen": 1796609805.1642163,
+    "ast_hash": "364c94c7f8ca47ddc6318b040c4ac674",
+    "semantic_hash": ""
+  },
+  "public/logo.svg": {
+    "mtime": 1796607718.2829108,
+    "seen": 1796609805.1644282,
+    "ast_hash": "b9f5ba27ebe28bdc320af79e4758b820",
+    "semantic_hash": ""
+  },
+  "src/features/generators/random-number.service.ts": {
+    "mtime": 1796610104.8192947,
+    "seen": 1796610216.137151,
+    "ast_hash": "1c43ab7cc9415c09c319739f4834a410",
+    "semantic_hash": ""
+  },
+  "package-lock.json": {
+    "mtime": 1795632004.6979456,
+    "seen": 1796609805.1644373,
+    "ast_hash": "40403d02391a939373bd30dc9aef27c7",
+    "semantic_hash": ""
+  }
+}

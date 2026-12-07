@@ -1,5 +1,7 @@
 import { FilesService, FileHashes } from './files.service';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
+import { showToast } from '../../components/Toast';
 
 export function renderFileChecksum(container: HTMLElement) {
   let selectedFile: File | null = null;
@@ -7,6 +9,7 @@ export function renderFileChecksum(container: HTMLElement) {
   let isComputing = false;
 
   container.innerHTML = `
+  <div class="tool-view-wrapper tool-view-wrapper--wide">
     <div class="tool-view-header">
       <div class="tool-header-left">
         <button class="btn-back" id="btn-back-checksum" title="Voltar">
@@ -33,12 +36,12 @@ export function renderFileChecksum(container: HTMLElement) {
       <!-- File Metadata Card -->
       <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; margin-bottom: 20px;">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
-          <div style="flex: 1; min-width: 200px;">
+          <div style="flex: 1; min-width: 0;">
             <div style="font-size: 0.8rem; color: var(--text-tertiary); text-transform: uppercase; font-weight: 600;">Arquivo Analisado</div>
-            <div id="checksum-file-name" style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin: 4px 0; word-break: break-all;">-</div>
+            <div id="checksum-file-name" style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); margin: 4px 0; word-break: break-all;">-</div>
             <div style="font-size: 0.85rem; color: var(--text-secondary);" id="checksum-file-meta">-</div>
           </div>
-          <button class="btn-back" id="btn-checksum-new" style="height: 36px; padding: 0 14px; font-size: 0.85rem;">
+          <button class="btn-secondary btn-sm" id="btn-checksum-new">
             Trocar Arquivo
           </button>
         </div>
@@ -63,64 +66,64 @@ export function renderFileChecksum(container: HTMLElement) {
         
         <!-- SHA-256 -->
         <div class="hash-card" data-algo="sha256" style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; position: relative;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="font-weight: 700; font-size: 0.95rem; color: var(--text-primary);">SHA-256</span>
-              <span style="background: rgba(34, 197, 94, 0.1); color: #22c55e; font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; font-weight: 600;">Padrão da Indústria</span>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span style="font-weight: 700; font-size: 0.95rem; color: var(--text-main);">SHA-256</span>
+              <span style="background: var(--status-success-bg); color: var(--status-success); font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; font-weight: 600;">Padrão da Indústria</span>
             </div>
-            <button class="btn-back btn-copy-hash" data-target="hash-sha256" style="height: 30px; padding: 0 10px; font-size: 0.75rem;">
+            <button class="btn-secondary btn-sm btn-copy-hash" data-target="hash-sha256">
               Copiar
             </button>
           </div>
-          <div id="hash-sha256" style="font-family: monospace; font-size: 0.82rem; word-break: break-all; background: var(--bg-page); padding: 8px 10px; border-radius: 4px; border: 1px solid var(--border-color); color: var(--text-primary);">
+          <div id="hash-sha256" style="font-family: var(--font-mono); font-size: 0.82rem; word-break: break-all; background: var(--bg-page); padding: 8px 10px; border-radius: 4px; border: 1px solid var(--border-color); color: var(--text-main);">
             Calculando...
           </div>
         </div>
 
         <!-- MD5 -->
         <div class="hash-card" data-algo="md5" style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; position: relative;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="font-weight: 700; font-size: 0.95rem; color: var(--text-primary);">MD5</span>
-              <span style="background: rgba(148, 163, 184, 0.15); color: var(--text-secondary); font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; font-weight: 500;">Checksum Comum</span>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span style="font-weight: 700; font-size: 0.95rem; color: var(--text-main);">MD5</span>
+              <span style="background: var(--bg-muted); color: var(--text-secondary); font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; font-weight: 500;">Checksum Comum</span>
             </div>
-            <button class="btn-back btn-copy-hash" data-target="hash-md5" style="height: 30px; padding: 0 10px; font-size: 0.75rem;">
+            <button class="btn-secondary btn-sm btn-copy-hash" data-target="hash-md5">
               Copiar
             </button>
           </div>
-          <div id="hash-md5" style="font-family: monospace; font-size: 0.82rem; word-break: break-all; background: var(--bg-page); padding: 8px 10px; border-radius: 4px; border: 1px solid var(--border-color); color: var(--text-primary);">
+          <div id="hash-md5" style="font-family: var(--font-mono); font-size: 0.82rem; word-break: break-all; background: var(--bg-page); padding: 8px 10px; border-radius: 4px; border: 1px solid var(--border-color); color: var(--text-main);">
             Calculando...
           </div>
         </div>
 
         <!-- SHA-1 -->
         <div class="hash-card" data-algo="sha1" style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; position: relative;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="font-weight: 700; font-size: 0.95rem; color: var(--text-primary);">SHA-1</span>
-              <span style="background: rgba(148, 163, 184, 0.15); color: var(--text-secondary); font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; font-weight: 500;">Git / Torrents</span>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span style="font-weight: 700; font-size: 0.95rem; color: var(--text-main);">SHA-1</span>
+              <span style="background: var(--bg-muted); color: var(--text-secondary); font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; font-weight: 500;">Git / Torrents</span>
             </div>
-            <button class="btn-back btn-copy-hash" data-target="hash-sha1" style="height: 30px; padding: 0 10px; font-size: 0.75rem;">
+            <button class="btn-secondary btn-sm btn-copy-hash" data-target="hash-sha1">
               Copiar
             </button>
           </div>
-          <div id="hash-sha1" style="font-family: monospace; font-size: 0.82rem; word-break: break-all; background: var(--bg-page); padding: 8px 10px; border-radius: 4px; border: 1px solid var(--border-color); color: var(--text-primary);">
+          <div id="hash-sha1" style="font-family: var(--font-mono); font-size: 0.82rem; word-break: break-all; background: var(--bg-page); padding: 8px 10px; border-radius: 4px; border: 1px solid var(--border-color); color: var(--text-main);">
             Calculando...
           </div>
         </div>
 
         <!-- SHA-512 -->
         <div class="hash-card" data-algo="sha512" style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; position: relative;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="font-weight: 700; font-size: 0.95rem; color: var(--text-primary);">SHA-512</span>
-              <span style="background: rgba(59, 130, 246, 0.1); color: #3b82f6; font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; font-weight: 500;">Alta Resistência</span>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span style="font-weight: 700; font-size: 0.95rem; color: var(--text-main);">SHA-512</span>
+              <span style="background: var(--status-info-bg); color: var(--status-info); font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; font-weight: 500;">Alta Resistência</span>
             </div>
-            <button class="btn-back btn-copy-hash" data-target="hash-sha512" style="height: 30px; padding: 0 10px; font-size: 0.75rem;">
+            <button class="btn-secondary btn-sm btn-copy-hash" data-target="hash-sha512">
               Copiar
             </button>
           </div>
-          <div id="hash-sha512" style="font-family: monospace; font-size: 0.82rem; word-break: break-all; background: var(--bg-page); padding: 8px 10px; border-radius: 4px; border: 1px solid var(--border-color); color: var(--text-primary);">
+          <div id="hash-sha512" style="font-family: var(--font-mono); font-size: 0.82rem; word-break: break-all; background: var(--bg-page); padding: 8px 10px; border-radius: 4px; border: 1px solid var(--border-color); color: var(--text-main);">
             Calculando...
           </div>
         </div>
@@ -128,9 +131,16 @@ export function renderFileChecksum(container: HTMLElement) {
       </div>
 
     </div>
+  </div>
   `;
 
-  const btnBack = container.querySelector('#btn-back-checksum') as HTMLButtonElement;
+  bindToolHeader(container, {
+    toolId: 'file-checksum',
+    backBtnSelector: '#btn-back-checksum',
+    favBtnSelector: '#btn-fav-checksum',
+    fallbackHash: '#/utilitarios',
+  });
+
   const dropzone = container.querySelector('#checksum-dropzone') as HTMLDivElement;
   const fileInput = container.querySelector('#checksum-file-input') as HTMLInputElement;
 
@@ -151,8 +161,6 @@ export function renderFileChecksum(container: HTMLElement) {
   const hashSha512El = container.querySelector('#hash-sha512') as HTMLDivElement;
 
   const copyBtns = container.querySelectorAll('.btn-copy-hash');
-
-  btnBack.addEventListener('click', () => { window.location.hash = ''; });
 
   btnNew.addEventListener('click', () => {
     setupArea.style.display = 'block';
@@ -219,7 +227,7 @@ export function renderFileChecksum(container: HTMLElement) {
       hashMd5El.innerText = 'Erro ao calcular';
       hashSha1El.innerText = 'Erro ao calcular';
       hashSha512El.innerText = 'Erro ao calcular';
-      alert('Falha ao processar a leitura do arquivo para cálculo criptográfico.');
+      showToast('Falha ao processar a leitura do arquivo para cálculo criptográfico.', 'error');
     } finally {
       isComputing = false;
     }
@@ -241,13 +249,13 @@ export function renderFileChecksum(container: HTMLElement) {
         await navigator.clipboard.writeText(text);
         const originalText = btnEl.innerHTML;
         btnEl.innerHTML = 'Copiado!';
-        btnEl.style.color = '#22c55e';
+        btnEl.style.color = 'var(--status-success)';
         setTimeout(() => {
           btnEl.innerHTML = originalText;
           btnEl.style.color = '';
         }, 1800);
       } catch (err) {
-        alert('Falha ao copiar para a área de transferência.');
+        showToast('Falha ao copiar para a área de transferência.', 'error');
       }
     });
   });

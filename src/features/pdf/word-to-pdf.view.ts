@@ -2,6 +2,8 @@ import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorker from 'pdfjs-dist/legacy/build/pdf.worker.mjs?url';
 import { WordToPdfService } from './word-to-pdf.service';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
+import { showToast } from '../../components/Toast';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
 
@@ -12,6 +14,7 @@ export function renderWordToPdf(container: HTMLElement) {
   let pageCount = 0;
 
   container.innerHTML = `
+  <div class="tool-view-wrapper tool-view-wrapper--wide">
     <div class="tool-view-header">
       <div class="tool-header-left">
         <button class="btn-back" id="btn-back-wordtopdf" title="Voltar">
@@ -39,18 +42,18 @@ export function renderWordToPdf(container: HTMLElement) {
     <div id="wordtopdf-workspace-area" style="display: none;">
       <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 10px; padding: 16px; margin-bottom: 16px;">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
-          <div>
+          <div style="min-width: 0; flex: 1;">
             <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-tertiary); font-weight: 600;">Documento Word Carregado</div>
-            <div id="wordtopdf-file-name" style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin: 2px 0;">-</div>
+            <div id="wordtopdf-file-name" style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); word-break: break-all; margin: 2px 0;">-</div>
             <div style="display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap;">
               <span style="background: var(--bg-page); border: 1px solid var(--border-color); padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; color: var(--text-secondary);">
-                Páginas: <strong id="wordtopdf-pages" style="color: var(--text-primary);">0</strong>
+                Páginas: <strong id="wordtopdf-pages" style="color: var(--text-main);">0</strong>
               </span>
               <span style="background: var(--bg-page); border: 1px solid var(--border-color); padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; color: var(--text-secondary);">
-                Blocos: <strong id="wordtopdf-paras" style="color: var(--text-primary);">0</strong>
+                Blocos: <strong id="wordtopdf-paras" style="color: var(--text-main);">0</strong>
               </span>
               <span style="background: var(--bg-page); border: 1px solid var(--border-color); padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; color: var(--text-secondary);">
-                Palavras: <strong id="wordtopdf-words" style="color: var(--text-primary);">0</strong>
+                Palavras: <strong id="wordtopdf-words" style="color: var(--text-main);">0</strong>
               </span>
               <span style="background: rgba(37,99,235,0.08); border: 1px solid rgba(37,99,235,0.25); color: #2563eb; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 600;">
                 ✨ Texto 100% Selecionável (Vetorial)
@@ -59,7 +62,7 @@ export function renderWordToPdf(container: HTMLElement) {
           </div>
 
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-            <button class="btn-back" id="btn-wordtopdf-reset" style="height: 38px; padding: 0 14px; font-size: 0.85rem;">
+            <button class="btn-secondary btn-sm" id="btn-wordtopdf-reset">
               Trocar Arquivo
             </button>
 
@@ -92,9 +95,16 @@ export function renderWordToPdf(container: HTMLElement) {
         </div>
       </div>
     </div>
+  </div>
   `;
 
-  const btnBack = container.querySelector('#btn-back-wordtopdf') as HTMLButtonElement;
+  bindToolHeader(container, {
+    toolId: 'word-to-pdf',
+    backBtnSelector: '#btn-back-wordtopdf',
+    favBtnSelector: '#btn-fav-wordtopdf',
+    fallbackHash: '#/',
+  });
+
   const setupArea = container.querySelector('#wordtopdf-setup-area') as HTMLDivElement;
   const workspaceArea = container.querySelector('#wordtopdf-workspace-area') as HTMLDivElement;
   const dropzone = container.querySelector('#wordtopdf-dropzone') as HTMLDivElement;
@@ -113,8 +123,6 @@ export function renderWordToPdf(container: HTMLElement) {
   const progressText = container.querySelector('#wordtopdf-progress-text') as HTMLSpanElement;
   const progressPct = container.querySelector('#wordtopdf-progress-pct') as HTMLSpanElement;
   const progressBar = container.querySelector('#wordtopdf-progress-bar') as HTMLDivElement;
-
-  btnBack.addEventListener('click', () => { window.location.hash = ''; });
 
   btnReset.addEventListener('click', () => {
     selectedFile = null;
@@ -141,7 +149,7 @@ export function renderWordToPdf(container: HTMLElement) {
 
   async function handleFile(file: File) {
     if (!file.name.toLowerCase().endsWith('.docx')) {
-      alert('Por favor, selecione um arquivo no formato .DOCX (Microsoft Word).');
+      showToast('Por favor, selecione um arquivo no formato .DOCX (Microsoft Word).', 'error');
       return;
     }
     selectedFile = file;

@@ -2,6 +2,8 @@ import { OfficeService } from './office.service';
 import { HybridOfficeService } from './hybrid-office.service';
 import { historyManager } from '../../core/history/history.manager';
 import * as pdfjsLib from 'pdfjs-dist';
+import { bindToolHeader } from '../../components/ToolHeader';
+import { showToast } from '../../components/Toast';
 
 export function renderPdfToPptx(container: HTMLElement) {
   let selectedFile: File | null = null;
@@ -10,6 +12,7 @@ export function renderPdfToPptx(container: HTMLElement) {
   let isProcessing = false;
 
   container.innerHTML = `
+  <div class="tool-view-wrapper">
     <div class="tool-view-header">
       <div class="tool-header-left">
         <button class="btn-back" id="btn-back-pdftopptx" title="Voltar">
@@ -41,12 +44,12 @@ export function renderPdfToPptx(container: HTMLElement) {
     <div id="pdftopptx-workspace-area" style="display: none; max-width: 680px; margin: 0 auto;">
       <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 12px; padding: 22px;">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px;">
-          <div>
+          <div style="min-width: 0; flex: 1;">
             <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-tertiary); font-weight: 600;">Apresentação Selecionada</div>
-            <div id="pdftopptx-file-name" style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin-top: 2px;">-</div>
+            <div id="pdftopptx-file-name" style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); word-break: break-all; margin-top: 2px;">-</div>
             <div id="pdftopptx-slides-count" style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;">-</div>
           </div>
-          <button class="btn-back" id="btn-pdftopptx-reset" style="height: 34px; padding: 0 12px; font-size: 0.8rem;">
+          <button class="btn-secondary btn-sm" id="btn-pdftopptx-reset">
             Trocar Arquivo
           </button>
         </div>
@@ -54,7 +57,7 @@ export function renderPdfToPptx(container: HTMLElement) {
         <hr style="border: none; border-top: 1px solid var(--border-color); margin: 16px 0;" />
 
         <div style="margin-bottom: 18px;">
-          <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">Modo de Conversão dos Slides</label>
+          <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-main); margin-bottom: 8px;">Modo de Conversão dos Slides</label>
           <select id="pdftopptx-mode" class="form-input" style="font-size: 0.9rem;">
             <option value="hybrid" selected>Reconstrução Híbrida Inteligente (Tabelas e Gráficos Visuais + Texto 100% Editável)</option>
             <option value="editable">Caixas de Texto Editáveis (Apenas texto nativo puro)</option>
@@ -78,9 +81,16 @@ export function renderPdfToPptx(container: HTMLElement) {
         </button>
       </div>
     </div>
+  </div>
   `;
 
-  const btnBack = container.querySelector('#btn-back-pdftopptx') as HTMLButtonElement;
+  bindToolHeader(container, {
+    toolId: 'pdf-to-pptx',
+    backBtnSelector: '#btn-back-pdftopptx',
+    favBtnSelector: '#btn-fav-pdftopptx',
+    fallbackHash: '#/',
+  });
+
   const setupArea = container.querySelector('#pdftopptx-setup-area') as HTMLDivElement;
   const workspaceArea = container.querySelector('#pdftopptx-workspace-area') as HTMLDivElement;
   const dropzone = container.querySelector('#pdftopptx-dropzone') as HTMLDivElement;
@@ -96,8 +106,6 @@ export function renderPdfToPptx(container: HTMLElement) {
   const progressText = container.querySelector('#pdftopptx-progress-text') as HTMLSpanElement;
   const progressPct = container.querySelector('#pdftopptx-progress-pct') as HTMLSpanElement;
   const progressBar = container.querySelector('#pdftopptx-progress-bar') as HTMLDivElement;
-
-  btnBack.addEventListener('click', () => { window.location.hash = ''; });
 
   btnReset.addEventListener('click', () => {
     selectedFile = null;
@@ -123,7 +131,7 @@ export function renderPdfToPptx(container: HTMLElement) {
 
   async function handleFile(file: File) {
     if (!file.name.toLowerCase().endsWith('.pdf')) {
-      alert('Por favor, selecione um arquivo PDF.');
+      showToast('Por favor, selecione um arquivo PDF.', 'error');
       return;
     }
     selectedFile = file;
@@ -189,7 +197,7 @@ export function renderPdfToPptx(container: HTMLElement) {
       );
     } catch (err: any) {
       console.error(err);
-      alert('Erro ao gerar PowerPoint: ' + (err?.message || 'Arquivo protegido ou incompatível.'));
+      showToast('Erro ao gerar PowerPoint: ' + (err?.message || 'Arquivo protegido ou incompatível.'), 'error');
     } finally {
       isProcessing = false;
       btnConvert.disabled = false;

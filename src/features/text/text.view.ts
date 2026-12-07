@@ -1,5 +1,6 @@
 import { store } from '../../app/store';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
 
 export function renderTextView(container: HTMLElement): void {
   const isFav = store.getState().favorites.includes('text-tools');
@@ -36,7 +37,7 @@ export function renderTextView(container: HTMLElement): void {
             <label class="form-label">Digite ou cole seu texto:</label>
             <button id="txt-clear-btn" style="font-size: 0.75rem; color: var(--text-secondary); text-decoration: underline;">Limpar</button>
           </div>
-          <textarea id="txt-input" class="form-input" style="height: 140px; padding: 12px; font-family: var(--font-sans); resize: vertical;">Backpack Tools é uma suíte completa de ferramentas essenciais para produtividade profissional diária.</textarea>
+          <textarea id="txt-input" class="form-input" style="height: 140px; padding: 12px; font-family: var(--font-sans); resize: vertical;">Arsenal PDF é uma suíte completa de ferramentas essenciais para produtividade profissional diária.</textarea>
         </div>
 
         <!-- Botões de Ação de Case -->
@@ -51,7 +52,7 @@ export function renderTextView(container: HTMLElement): void {
 
         <div class="result-card">
           <div class="result-header">Métricas do Texto</div>
-          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+          <div class="grid-2-col">
             <div class="result-row">
               <span class="result-label">Caracteres (com espaços)</span>
               <span class="result-value highlight" id="cnt-chars-total">100</span>
@@ -137,14 +138,14 @@ Maçã</textarea>
 
       <!-- Tab 4: Text Diff -->
       <div id="tab-txt-diff" class="txt-pane" style="display: none;">
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;" class="form-group">
+        <div class="grid-2-col form-group">
           <div>
             <label class="form-label">Texto Original</label>
-            <textarea id="diff-original" class="form-input" style="height: 100px; font-family: var(--font-mono); font-size: 0.8rem;">O Backpack Tools é uma suíte de ferramentas simples.</textarea>
+            <textarea id="diff-original" class="form-input" style="height: 100px; font-family: var(--font-mono); font-size: 0.8rem;">O Arsenal PDF é uma suíte de ferramentas simples.</textarea>
           </div>
           <div>
             <label class="form-label">Texto Modificado</label>
-            <textarea id="diff-modified" class="form-input" style="height: 100px; font-family: var(--font-mono); font-size: 0.8rem;">O Backpack Tools é uma suíte completa de ferramentas essenciais.</textarea>
+            <textarea id="diff-modified" class="form-input" style="height: 100px; font-family: var(--font-mono); font-size: 0.8rem;">O Arsenal PDF é uma suíte completa de ferramentas essenciais.</textarea>
           </div>
         </div>
         <div class="result-card">
@@ -155,15 +156,9 @@ Maçã</textarea>
     </div>
   `;
 
-  const btnBack = container.querySelector('#txt-btn-back') as HTMLButtonElement;
-  const btnFav = container.querySelector('#txt-btn-fav') as HTMLButtonElement;
   const tabs = container.querySelectorAll('.tab-btn');
 
-  btnBack.addEventListener('click', () => { window.location.hash = '#/'; });
-  btnFav.addEventListener('click', () => {
-    store.toggleFavorite('text-tools');
-    btnFav.classList.toggle('active', store.getState().favorites.includes('text-tools'));
-  });
+  bindToolHeader(container, { toolId: 'text-tools', backBtnSelector: '#txt-btn-back', favBtnSelector: '#txt-btn-fav', fallbackHash: '#/utilitarios' });
 
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {

@@ -1,12 +1,15 @@
 import Sortable from 'sortablejs';
 import { PdfFileRecord, PdfService } from './pdf.service';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
+import { showToast } from '../../components/Toast';
 
 export function renderPdfMerge(container: HTMLElement) {
   let pdfRecords: PdfFileRecord[] = [];
   let sortableInstance: Sortable | null = null;
 
   container.innerHTML = `
+  <div class="tool-view-wrapper tool-view-wrapper--wide">
     <div class="tool-view-header">
       <div class="tool-header-left">
         <button class="btn-back" id="btn-back-pdf-merge" title="Voltar">
@@ -33,17 +36,20 @@ export function renderPdfMerge(container: HTMLElement) {
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
       Juntar PDFs
     </button>
+  </div>
   `;
 
-  const btnBack = container.querySelector('#btn-back-pdf-merge') as HTMLButtonElement;
+  bindToolHeader(container, {
+    toolId: 'pdf-merge',
+    backBtnSelector: '#btn-back-pdf-merge',
+    favBtnSelector: '#btn-fav-pdf-merge',
+    fallbackHash: '#/',
+  });
+
   const dropzone = container.querySelector('#pdf-dropzone') as HTMLDivElement;
   const fileInput = container.querySelector('#pdf-file-input') as HTMLInputElement;
   const gridContainer = container.querySelector('#pdf-grid-container') as HTMLDivElement;
   const btnMerge = container.querySelector('#btn-merge-pdfs') as HTMLButtonElement;
-
-  btnBack.addEventListener('click', () => {
-    window.location.hash = '';
-  });
 
   // Setup Dropzone
   dropzone.addEventListener('click', () => fileInput.click());
@@ -89,7 +95,7 @@ export function renderPdfMerge(container: HTMLElement) {
       renderGrid();
     } catch (err) {
       console.error('Erro ao carregar PDF:', err);
-      alert('Erro ao carregar um dos arquivos PDF.');
+      showToast('Erro ao carregar um dos arquivos PDF.', 'error');
     } finally {
       updateMergeButton();
     }
@@ -119,7 +125,7 @@ export function renderPdfMerge(container: HTMLElement) {
         </div>
         <div class="pdf-thumb-info">
           <span class="pdf-thumb-title" title="${record.title}">${record.title}</span>
-          <span style="font-size: 0.7rem; font-weight: 600;">${record.numPages}p</span>
+          <span style="font-size: 0.75rem; font-weight: 600;">${record.numPages}p</span>
         </div>
       `;
 
@@ -209,7 +215,7 @@ export function renderPdfMerge(container: HTMLElement) {
       
     } catch (err) {
       console.error(err);
-      alert('Ocorreu um erro ao juntar os PDFs.');
+      showToast('Ocorreu um erro ao juntar os PDFs.', 'error');
     } finally {
       btnMerge.disabled = false;
       btnMerge.innerHTML = originalText;

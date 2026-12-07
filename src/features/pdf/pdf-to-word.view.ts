@@ -1,6 +1,8 @@
 import { OfficeService } from './office.service';
 import { HybridOfficeService } from './hybrid-office.service';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
+import { showToast } from '../../components/Toast';
 
 export function renderPdfToWord(container: HTMLElement) {
   let selectedFile: File | null = null;
@@ -9,6 +11,7 @@ export function renderPdfToWord(container: HTMLElement) {
   let isProcessing = false;
 
   container.innerHTML = `
+  <div class="tool-view-wrapper tool-view-wrapper--wide">
     <div class="tool-view-header">
       <div class="tool-header-left">
         <button class="btn-back" id="btn-back-pdftoword" title="Voltar">
@@ -43,30 +46,30 @@ export function renderPdfToWord(container: HTMLElement) {
     <div id="pdftoword-workspace-area" style="display: none;">
       <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 10px; padding: 16px; margin-bottom: 16px;">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
-          <div>
+          <div style="min-width: 0; flex: 1;">
             <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-tertiary); font-weight: 600;">Documento Convertido para Word</div>
-            <div id="pdftoword-file-name" style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin: 2px 0;">-</div>
+            <div id="pdftoword-file-name" style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); word-break: break-all; margin: 2px 0;">-</div>
             <div style="display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap;">
               <span style="background: var(--bg-page); border: 1px solid var(--border-color); padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; color: var(--text-secondary);">
-                Páginas: <strong id="pdftoword-pages" style="color: var(--text-primary);">0</strong>
+                Páginas: <strong id="pdftoword-pages" style="color: var(--text-main);">0</strong>
               </span>
               <span style="background: var(--bg-page); border: 1px solid var(--border-color); padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; color: var(--text-secondary);">
-                Parágrafos: <strong id="pdftoword-paras" style="color: var(--text-primary);">0</strong>
+                Parágrafos: <strong id="pdftoword-paras" style="color: var(--text-main);">0</strong>
               </span>
               <span style="background: var(--bg-page); border: 1px solid var(--border-color); padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; color: var(--text-secondary);">
-                Palavras: <strong id="pdftoword-words" style="color: var(--text-primary);">0</strong>
+                Palavras: <strong id="pdftoword-words" style="color: var(--text-main);">0</strong>
               </span>
             </div>
           </div>
 
-          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-            <select id="pdftoword-font" class="form-input" style="height: 36px; width: auto; padding: 0 10px; font-size: 0.85rem;">
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; max-width: 100%;">
+            <select id="pdftoword-font" class="form-input" style="height: 36px; width: auto; max-width: 100%; padding: 0 10px; font-size: 0.85rem;">
               <option value="Calibri" selected>Fonte: Calibri (Padrão Word)</option>
               <option value="Arial">Fonte: Arial</option>
               <option value="Times New Roman">Fonte: Times New Roman</option>
             </select>
 
-            <select id="pdftoword-mode" class="form-input" style="height: 36px; width: auto; padding: 0 10px; font-size: 0.85rem; border-color: #2563eb; color: #2563eb;">
+            <select id="pdftoword-mode" class="form-input" style="height: 36px; width: auto; max-width: 100%; padding: 0 10px; font-size: 0.85rem; border-color: #2563eb; color: #2563eb;">
               <option value="hybrid" selected>Reconstrução Híbrida Inteligente (Tabelas e Gráficos Visuais + Texto 100% Editável)</option>
               <option value="absolute">Alta Fidelidade Visual (IDÊNTICO 1:1 - Folha Inteira)</option>
               <option value="flow">Texto Editável Puro (Fluxo de Parágrafos)</option>
@@ -77,7 +80,7 @@ export function renderPdfToWord(container: HTMLElement) {
               <span>Quebras de Página</span>
             </label>
 
-            <button class="btn-back" id="btn-pdftoword-reset" style="height: 36px; padding: 0 12px; font-size: 0.85rem;">
+            <button class="btn-secondary btn-sm" id="btn-pdftoword-reset">
               Trocar Arquivo
             </button>
 
@@ -94,14 +97,21 @@ export function renderPdfToWord(container: HTMLElement) {
         <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-tertiary); font-weight: 700; margin-bottom: 12px;">
           Pré-visualização da Estrutura Reconstruída (.DOCX)
         </div>
-        <div id="pdftoword-preview" style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: 8px; padding: 24px; color: var(--text-primary); font-family: 'Calibri', 'Segoe UI', sans-serif; font-size: 0.95rem;">
+        <div id="pdftoword-preview" style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: 8px; padding: 24px; color: var(--text-main); font-family: 'Calibri', var(--font-sans); font-size: 0.95rem;">
           Processando...
         </div>
       </div>
     </div>
+  </div>
   `;
 
-  const btnBack = container.querySelector('#btn-back-pdftoword') as HTMLButtonElement;
+  bindToolHeader(container, {
+    toolId: 'pdf-to-word',
+    backBtnSelector: '#btn-back-pdftoword',
+    favBtnSelector: '#btn-fav-pdftoword',
+    fallbackHash: '#/',
+  });
+
   const setupArea = container.querySelector('#pdftoword-setup-area') as HTMLDivElement;
   const workspaceArea = container.querySelector('#pdftoword-workspace-area') as HTMLDivElement;
   const dropzone = container.querySelector('#pdftoword-dropzone') as HTMLDivElement;
@@ -118,8 +128,6 @@ export function renderPdfToWord(container: HTMLElement) {
   const btnDownload = container.querySelector('#btn-pdftoword-download') as HTMLButtonElement;
   const previewEl = container.querySelector('#pdftoword-preview') as HTMLDivElement;
   const modeSelect = container.querySelector('#pdftoword-mode') as HTMLSelectElement;
-
-  btnBack.addEventListener('click', () => { window.location.hash = ''; });
   
   fontSelect.addEventListener('change', () => runConversion());
   pageBreaksCheck.addEventListener('change', () => runConversion());
@@ -149,7 +157,7 @@ export function renderPdfToWord(container: HTMLElement) {
 
   async function handleFile(file: File) {
     if (!file.name.toLowerCase().endsWith('.pdf')) {
-      alert('Por favor, selecione um arquivo PDF.');
+      showToast('Por favor, selecione um arquivo PDF.', 'error');
       return;
     }
     selectedFile = file;

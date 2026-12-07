@@ -1,12 +1,15 @@
 import JSZip from 'jszip';
 import { ImageService } from './image.service';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
+import { showToast } from '../../components/Toast';
 
 export function renderImageConvert(container: HTMLElement) {
   let selectedFiles: File[] = [];
   let isProcessing = false;
 
   container.innerHTML = `
+    <div class="tool-view-wrapper">
     <div class="tool-view-header">
       <div class="tool-header-left">
         <button class="btn-back" id="btn-back-img-conv" title="Voltar">
@@ -31,9 +34,9 @@ export function renderImageConvert(container: HTMLElement) {
     <div id="img-conv-workspace-area" style="display: none;">
       
       <div class="form-group" style="margin-bottom: 24px; background: var(--bg-surface); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;">
           <h3 style="margin: 0; font-size: 1rem;">Arquivos Selecionados (<span id="img-conv-count">0</span>)</h3>
-          <button class="btn-back" id="btn-add-more-img" style="height: 32px; padding: 0 12px; font-size: 0.8rem;">Adicionar mais</button>
+          <button class="btn-secondary btn-sm" id="btn-add-more-img">Adicionar mais</button>
         </div>
         
         <div id="img-conv-list" style="max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; background: var(--bg-page); border: 1px solid var(--border-color); border-radius: 4px; padding: 8px;">
@@ -60,13 +63,15 @@ export function renderImageConvert(container: HTMLElement) {
         Converter e Baixar
       </button>
 
-      <button class="btn-back" id="btn-reset-img-conv" style="width: 100%; justify-content: center; margin-top: 12px; height: 44px;">
+      <button class="btn-secondary" id="btn-reset-img-conv" style="width: 100%; justify-content: center; margin-top: 12px; height: 44px;">
         Limpar Tudo
       </button>
     </div>
+    </div>
   `;
 
-  const btnBack = container.querySelector('#btn-back-img-conv') as HTMLButtonElement;
+  bindToolHeader(container, { toolId: 'image-convert', backBtnSelector: '#btn-back-img-conv', favBtnSelector: '#btn-fav-img-conv', fallbackHash: '#/utilitarios' });
+
   const dropzone = container.querySelector('#img-conv-dropzone') as HTMLDivElement;
   const fileInput = container.querySelector('#img-conv-file-input') as HTMLInputElement;
   
@@ -84,8 +89,6 @@ export function renderImageConvert(container: HTMLElement) {
   const btnExecute = container.querySelector('#btn-img-conv-execute') as HTMLButtonElement;
   const btnReset = container.querySelector('#btn-reset-img-conv') as HTMLButtonElement;
 
-  btnBack.addEventListener('click', () => { window.location.hash = ''; });
-  
   btnReset.addEventListener('click', () => {
     selectedFiles = [];
     renderList();
@@ -119,7 +122,7 @@ export function renderImageConvert(container: HTMLElement) {
   function addFiles(files: File[]) {
     const imgFiles = files.filter(f => f.type.startsWith('image/'));
     if (imgFiles.length === 0) {
-      alert('Nenhuma imagem válida encontrada.');
+      showToast('Nenhuma imagem válida encontrada.', 'warning');
       return;
     }
     
@@ -243,7 +246,7 @@ export function renderImageConvert(container: HTMLElement) {
       
     } catch (err) {
       console.error(err);
-      alert('Erro ao converter as imagens.');
+      showToast('Erro ao converter as imagens.', 'error');
     } finally {
       isProcessing = false;
       btnExecute.disabled = false;

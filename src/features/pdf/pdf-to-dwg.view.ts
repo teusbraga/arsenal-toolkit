@@ -1,6 +1,7 @@
 import { PdfToDwgService, CadVersion, CadUnit, PdfToDwgResult } from './pdf-to-dwg.service';
 import { historyManager } from '../../core/history/history.manager';
-import { store } from '../../app/store';
+import { bindToolHeader } from '../../components/ToolHeader';
+import { showToast } from '../../components/Toast';
 
 export function renderPdfToDwg(container: HTMLElement): void {
   let selectedFile: File | null = null;
@@ -9,9 +10,8 @@ export function renderPdfToDwg(container: HTMLElement): void {
   let isProcessing = false;
   let lastResult: PdfToDwgResult | null = null;
 
-  const isFav = store.getState().favorites.includes('pdf-to-dwg');
-
   container.innerHTML = `
+  <div class="tool-view-wrapper tool-view-wrapper--wide">
     <div class="tool-view-header">
       <div class="tool-header-left">
         <button class="btn-back" id="btn-back-pdftodwg" title="Voltar">
@@ -19,8 +19,8 @@ export function renderPdfToDwg(container: HTMLElement): void {
         </button>
         <h2 class="tool-header-title">PDF para DWG (AutoCAD)</h2>
       </div>
-      <button class="btn-favorite ${isFav ? 'active' : ''}" id="btn-fav-pdftodwg" title="Adicionar aos Favoritos">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <button class="btn-favorite" id="btn-fav-pdftodwg" title="Adicionar aos Favoritos">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
       </button>
     </div>
 
@@ -46,19 +46,19 @@ export function renderPdfToDwg(container: HTMLElement): void {
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px;">
           <div>
             <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-tertiary); font-weight: 600;">Projeto PDF Carregado</div>
-            <div id="pdftodwg-file-name" style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin-top: 2px;">-</div>
+            <div id="pdftodwg-file-name" style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); word-break: break-all; margin-top: 2px;">-</div>
             <div id="pdftodwg-page-info" style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;">-</div>
           </div>
-          <button class="btn-back" id="btn-pdftodwg-reset" style="width: auto; white-space: nowrap; height: 34px; padding: 0 12px; font-size: 0.82rem; border: 1px solid var(--border-color); background: var(--bg-page); font-weight: 500;">
+          <button class="btn-secondary btn-sm" id="btn-pdftodwg-reset">
             Trocar Arquivo
           </button>
         </div>
 
         <hr style="border: none; border-top: 1px solid var(--border-color); margin: 16px 0;" />
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 16px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 14px; margin-bottom: 16px;">
           <div>
-            <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">Versão / Formato CAD</label>
+            <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Versão / Formato CAD</label>
             <select id="pdftodwg-version" class="form-input" style="font-size: 0.9rem;">
               <option value="2018" selected>DWG AutoCAD 2018+ (.dwg)</option>
               <option value="2004">DWG AutoCAD 2004 (.dwg)</option>
@@ -69,7 +69,7 @@ export function renderPdfToDwg(container: HTMLElement): void {
           </div>
 
           <div>
-            <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">Unidade do Desenho</label>
+            <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Unidade do Desenho</label>
             <select id="pdftodwg-unit" class="form-input" style="font-size: 0.9rem;">
               <option value="mm" selected>Milímetros (mm) — Padrão</option>
               <option value="cm">Centímetros (cm)</option>
@@ -80,9 +80,9 @@ export function renderPdfToDwg(container: HTMLElement): void {
           </div>
         </div>
 
-        <div id="pdftodwg-pages-row" style="display: none; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 16px;">
+        <div id="pdftodwg-pages-row" style="display: none; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 14px; margin-bottom: 16px;">
           <div>
-            <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">Páginas a Exportar</label>
+            <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Páginas a Exportar</label>
             <select id="pdftodwg-pages-mode" class="form-input" style="font-size: 0.9rem;">
               <option value="all" selected>Todas as páginas (lado a lado)</option>
               <option value="single">Apenas uma página específica</option>
@@ -90,7 +90,7 @@ export function renderPdfToDwg(container: HTMLElement): void {
           </div>
 
           <div id="pdftodwg-page-num-wrap" style="display: none;">
-            <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">Número da Página</label>
+            <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Número da Página</label>
             <input type="number" id="pdftodwg-page-num" class="form-input" min="1" value="1" style="font-size: 0.9rem;" />
           </div>
         </div>
@@ -128,20 +128,20 @@ export function renderPdfToDwg(container: HTMLElement): void {
         <!-- Resultado & Preview CAD -->
         <div id="pdftodwg-result-box" style="display: none; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border-color);">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
-            <div style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary);">Preview Vetorial CAD & Resumo</div>
+            <div style="font-size: 0.95rem; font-weight: 700; color: var(--text-main);">Preview Vetorial CAD & Resumo</div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <button class="btn-back" id="btn-pdftodwg-redownload" style="width: auto; white-space: nowrap; height: 34px; padding: 0 12px; font-size: 0.82rem; border: 1px solid var(--border-color); background: var(--bg-page); font-weight: 500;">
+              <button class="btn-secondary btn-sm" id="btn-pdftodwg-redownload">
                 Baixar Novamente
               </button>
-              <button class="btn-back" id="btn-pdftodwg-dxf" style="width: auto; white-space: nowrap; height: 34px; padding: 0 12px; font-size: 0.82rem; border: 1px solid #ea580c; color: #ea580c; background: rgba(234, 88, 12, 0.08); font-weight: 600;">
+              <button class="btn-secondary btn-sm" id="btn-pdftodwg-dxf" style="border-color: #ea580c; color: #ea580c; background: rgba(234, 88, 12, 0.08); font-weight: 600;">
                 Baixar também em .DXF
               </button>
             </div>
           </div>
 
-          <div id="pdftodwg-stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 14px;"></div>
+          <div id="pdftodwg-stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(110px, 100%), 1fr)); gap: 8px; margin-bottom: 14px;"></div>
 
-          <div id="pdftodwg-raster-warning" style="display: none; margin-bottom: 12px; padding: 10px 12px; border-radius: 8px; background: rgba(234, 88, 12, 0.1); border: 1px solid rgba(234, 88, 12, 0.35); color: var(--text-primary); font-size: 0.82rem; line-height: 1.45;">
+          <div id="pdftodwg-raster-warning" style="display: none; margin-bottom: 12px; padding: 10px 12px; border-radius: 8px; background: rgba(234, 88, 12, 0.1); border: 1px solid rgba(234, 88, 12, 0.35); color: var(--text-main); font-size: 0.82rem; line-height: 1.45;">
             <strong>Aviso:</strong> Este PDF parece conter imagens rasterizadas/escaneadas com poucos ou nenhum vetor nativo. Para obter linhas e textos editáveis no AutoCAD, utilize PDFs exportados vetorialmente (AutoCAD, Revit, Illustrator, CorelDRAW ou impressão vetorial).
           </div>
 
@@ -149,10 +149,16 @@ export function renderPdfToDwg(container: HTMLElement): void {
         </div>
       </div>
     </div>
+  </div>
   `;
 
-  const btnBack = container.querySelector('#btn-back-pdftodwg') as HTMLButtonElement;
-  const btnFav = container.querySelector('#btn-fav-pdftodwg') as HTMLButtonElement;
+  bindToolHeader(container, {
+    toolId: 'pdf-to-dwg',
+    backBtnSelector: '#btn-back-pdftodwg',
+    favBtnSelector: '#btn-fav-pdftodwg',
+    fallbackHash: '#/',
+  });
+
   const setupArea = container.querySelector('#pdftodwg-setup-area') as HTMLDivElement;
   const workspaceArea = container.querySelector('#pdftodwg-workspace-area') as HTMLDivElement;
   const dropzone = container.querySelector('#pdftodwg-dropzone') as HTMLDivElement;
@@ -185,18 +191,6 @@ export function renderPdfToDwg(container: HTMLElement): void {
   const previewSvgBox = container.querySelector('#pdftodwg-preview-svg') as HTMLDivElement;
   const btnRedownload = container.querySelector('#btn-pdftodwg-redownload') as HTMLButtonElement;
   const btnDownloadDxf = container.querySelector('#btn-pdftodwg-dxf') as HTMLButtonElement;
-
-  btnBack.addEventListener('click', () => {
-    window.location.hash = '#/';
-  });
-
-  btnFav.addEventListener('click', () => {
-    store.toggleFavorite('pdf-to-dwg');
-    const updated = store.getState().favorites.includes('pdf-to-dwg');
-    btnFav.classList.toggle('active', updated);
-    const svg = btnFav.querySelector('svg');
-    if (svg) svg.setAttribute('fill', updated ? 'currentColor' : 'none');
-  });
 
   versionSelect.addEventListener('change', () => {
     const ext = versionSelect.value === 'dxf' ? '.DXF' : '.DWG';
@@ -252,7 +246,7 @@ export function renderPdfToDwg(container: HTMLElement): void {
 
   async function handleFile(file: File): Promise<void> {
     if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-      alert('Por favor, selecione um arquivo no formato PDF.');
+      showToast('Por favor, selecione um arquivo no formato PDF.', 'error');
       return;
     }
 
@@ -323,20 +317,20 @@ export function renderPdfToDwg(container: HTMLElement): void {
       // Exibe estatísticas e preview SVG
       statsGrid.innerHTML = `
         <div style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 10px;">
-          <div style="font-size: 0.72rem; color: var(--text-tertiary);">Linhas (LINE)</div>
-          <div style="font-size: 1rem; font-weight: 700; color: var(--text-primary);">${result.stats.lines.toLocaleString()}</div>
+          <div style="font-size: 0.75rem; color: var(--text-tertiary);">Linhas (LINE)</div>
+          <div style="font-size: 1rem; font-weight: 700; color: var(--text-main);">${result.stats.lines.toLocaleString()}</div>
         </div>
         <div style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 10px;">
-          <div style="font-size: 0.72rem; color: var(--text-tertiary);">Polilinhas / Curvas</div>
-          <div style="font-size: 1rem; font-weight: 700; color: var(--text-primary);">${result.stats.polylines.toLocaleString()}</div>
+          <div style="font-size: 0.75rem; color: var(--text-tertiary);">Polilinhas / Curvas</div>
+          <div style="font-size: 1rem; font-weight: 700; color: var(--text-main);">${result.stats.polylines.toLocaleString()}</div>
         </div>
         <div style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 10px;">
-          <div style="font-size: 0.72rem; color: var(--text-tertiary);">Hachuras (HATCH)</div>
-          <div style="font-size: 1rem; font-weight: 700; color: var(--text-primary);">${result.stats.hatches.toLocaleString()}</div>
+          <div style="font-size: 0.75rem; color: var(--text-tertiary);">Hachuras (HATCH)</div>
+          <div style="font-size: 1rem; font-weight: 700; color: var(--text-main);">${result.stats.hatches.toLocaleString()}</div>
         </div>
         <div style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 10px;">
-          <div style="font-size: 0.72rem; color: var(--text-tertiary);">Textos (TEXT)</div>
-          <div style="font-size: 1rem; font-weight: 700; color: var(--text-primary);">${result.stats.texts.toLocaleString()}</div>
+          <div style="font-size: 0.75rem; color: var(--text-tertiary);">Textos (TEXT)</div>
+          <div style="font-size: 1rem; font-weight: 700; color: var(--text-main);">${result.stats.texts.toLocaleString()}</div>
         </div>
       `;
 
@@ -366,7 +360,7 @@ export function renderPdfToDwg(container: HTMLElement): void {
       );
     } catch (err: any) {
       console.error(err);
-      alert('Erro ao converter PDF para DWG: ' + (err?.message || 'Arquivo protegido ou incompatível.'));
+      showToast('Erro ao converter PDF para DWG: ' + (err?.message || 'Arquivo protegido ou incompatível.'), 'error');
     } finally {
       isProcessing = false;
       btnConvert.disabled = false;

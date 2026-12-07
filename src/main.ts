@@ -5,9 +5,9 @@ import './styles/layout.css';
 import './styles/components.css';
 import './styles/responsive.css';
 
-import { renderSidebar } from './components/layout/Sidebar';
-import { renderHeader } from './components/layout/Header';
-import { renderBottomNav } from './components/layout/BottomNav';
+import { renderSidebar, updateSidebarState } from './components/layout/Sidebar';
+import { renderHeader, updateHeaderState } from './components/layout/Header';
+import { renderBottomNav, updateBottomNavState } from './components/layout/BottomNav';
 import { initRouter } from './app/router';
 import { store } from './app/store';
 
@@ -21,10 +21,10 @@ import { registerSW } from 'virtual:pwa-register';
 registerSW({
   immediate: true,
   onNeedRefresh() {
-    console.log('Nova versão do Backpack Tools disponível.');
+    console.log('Nova versão do Arsenal PDF disponível.');
   },
   onOfflineReady() {
-    console.log('Backpack Tools está pronto para uso 100% offline.');
+    console.log('Arsenal PDF está pronto para uso 100% offline.');
   },
 });
 
@@ -32,7 +32,6 @@ function bootstrapApp() {
   const root = document.getElementById('app');
   if (!root) return;
 
-  // Aplica o tema salvo (dark ou light)
   const currentTheme = store.getState().theme;
   document.documentElement.setAttribute('data-theme', currentTheme);
 
@@ -67,10 +66,11 @@ function bootstrapApp() {
   // Inicializa o roteador
   initRouter(viewContainer);
 
-  // Sincroniza componentes quando o estado de rota ou favoritos mudar
-  store.subscribe(() => {
-    renderSidebar(sidebarSlot);
-    renderBottomNav(bottomNavSlot);
+  // Sincroniza apenas estado visual de navegação/tema/rede sem reconstruir DOM
+  store.subscribe((state) => {
+    updateSidebarState(sidebarSlot, state);
+    updateHeaderState(headerSlot, state);
+    updateBottomNavState(bottomNavSlot, state);
   });
 }
 

@@ -1,5 +1,6 @@
 import { store } from '../../app/store';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
 
 export function renderBillSplit(container: HTMLElement): void {
   const isFav = store.getState().favorites.includes('bill-split');
@@ -66,14 +67,7 @@ export function renderBillSplit(container: HTMLElement): void {
     </div>
   `;
 
-  const btnBack = container.querySelector('#bill-btn-back') as HTMLButtonElement;
-  const btnFav = container.querySelector('#bill-btn-fav') as HTMLButtonElement;
-
-  btnBack.addEventListener('click', () => { window.location.hash = '#/'; });
-  btnFav.addEventListener('click', () => {
-    store.toggleFavorite('bill-split');
-    btnFav.classList.toggle('active', store.getState().favorites.includes('bill-split'));
-  });
+  bindToolHeader(container, { toolId: 'bill-split', backBtnSelector: '#bill-btn-back', favBtnSelector: '#bill-btn-fav', fallbackHash: '#/utilitarios' });
 
   const inAmount = container.querySelector('#bill-amount') as HTMLInputElement;
   const inTip = container.querySelector('#bill-custom-tip') as HTMLInputElement;

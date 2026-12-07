@@ -1,8 +1,7 @@
-import { store } from '../../app/store';
+import { bindToolHeader } from '../../components/ToolHeader';
+import { showToast } from '../../components/Toast';
 
 export function renderPdfEditor(container: HTMLElement): void {
-  const isFav = store.getState().favorites.includes('pdf-editor');
-
   container.innerHTML = `
     <div class="tool-view-wrapper">
       <!-- Subheader -->
@@ -15,8 +14,8 @@ export function renderPdfEditor(container: HTMLElement): void {
           </button>
           <h2 class="tool-header-title">Editor de PDF</h2>
         </div>
-        <button class="btn-favorite ${isFav ? 'active' : ''}" id="pdf-btn-fav" title="Favoritar">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+        <button class="btn-favorite" id="pdf-btn-fav" title="Favoritar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
           </svg>
         </button>
@@ -42,7 +41,7 @@ export function renderPdfEditor(container: HTMLElement): void {
       </div>
 
       <!-- Feedback de arquivo carregado -->
-      <div id="pdf-file-status" style="display: none; margin-top: 14px; padding: 12px; background: var(--bg-muted); border-radius: var(--radius-sm); font-size: 0.85rem; display: flex; align-items: center; justify-content: space-between;">
+      <div id="pdf-file-status" style="display: none; margin-top: 14px; padding: 12px; background: var(--bg-muted); border-radius: var(--radius-sm); font-size: 0.85rem; align-items: center; justify-content: space-between; gap: 12px;">
         <span id="pdf-filename" style="font-weight: 500;"></span>
         <button id="pdf-remove-file" style="color: var(--text-secondary); font-size: 0.75rem; text-decoration: underline;">Remover</button>
       </div>
@@ -114,24 +113,19 @@ export function renderPdfEditor(container: HTMLElement): void {
     </div>
   `;
 
-  const btnBack = container.querySelector('#pdf-btn-back') as HTMLButtonElement;
-  const btnFav = container.querySelector('#pdf-btn-fav') as HTMLButtonElement;
+  bindToolHeader(container, {
+    toolId: 'pdf-edit',
+    backBtnSelector: '#pdf-btn-back',
+    favBtnSelector: '#pdf-btn-fav',
+    fallbackHash: '#/',
+  });
+
   const dropzone = container.querySelector('#pdf-dropzone') as HTMLElement;
   const fileInput = container.querySelector('#pdf-file-input') as HTMLInputElement;
   const btnSelect = container.querySelector('#btn-select-pdf') as HTMLButtonElement;
   const fileStatus = container.querySelector('#pdf-file-status') as HTMLElement;
   const fileNameSpan = container.querySelector('#pdf-filename') as HTMLElement;
   const btnRemove = container.querySelector('#pdf-remove-file') as HTMLButtonElement;
-
-  btnBack.addEventListener('click', () => {
-    window.location.hash = '#/';
-  });
-
-  btnFav.addEventListener('click', () => {
-    store.toggleFavorite('pdf-editor');
-    const updated = store.getState().favorites.includes('pdf-editor');
-    btnFav.classList.toggle('active', updated);
-  });
 
   btnSelect.addEventListener('click', () => fileInput.click());
   dropzone.addEventListener('click', (e) => {
@@ -154,7 +148,7 @@ export function renderPdfEditor(container: HTMLElement): void {
   container.querySelectorAll('.quick-action-item').forEach((el) => {
     el.addEventListener('click', () => {
       const action = el.getAttribute('data-action');
-      alert(`Ação de PDF: ${action?.toUpperCase()} - Selecione ou arraste um PDF para processar no navegador de forma privada e 100% offline.`);
+      showToast(`Ação de PDF: ${action?.toUpperCase()} — selecione um PDF acima para continuar.`, 'info');
     });
   });
 }

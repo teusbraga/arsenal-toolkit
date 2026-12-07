@@ -1,5 +1,13 @@
 import { TOOLS_LIST, CATEGORIES_LIST } from '../../app/toolsRegistry';
 import { renderAdSlot } from '../../components/AdSlot';
+import { store } from '../../app/store';
+
+function normalizeSearch(str: string): string {
+  return str
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
 
 interface PdfFeatureDef {
   id: string;
@@ -353,9 +361,9 @@ export function renderPdfCategoryHub(container: HTMLElement, isHome: boolean = f
       <!-- Hero Principal da Categoria PDF -->
       <section class="pdf-hub-hero">
         <div class="pdf-hub-hero-top">
-          <div style="display: flex; align-items: center; gap: 12px;">
+          <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
             ${!isHome ? `
-              <button class="btn-back" id="cat-btn-back" title="Voltar ao início">
+              <button type="button" class="btn-back" id="cat-btn-back" title="Voltar ao início" aria-label="Voltar ao início">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
                 </svg>
@@ -386,28 +394,28 @@ export function renderPdfCategoryHub(container: HTMLElement, isHome: boolean = f
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
           </svg>
-          <input type="text" id="pdf-search-input" placeholder="Buscar entre as ${totalFeatures} ferramentas de PDF..." autocomplete="off" />
+          <input type="text" id="pdf-search-input" placeholder="Buscar entre as ${totalFeatures} ferramentas de PDF..." autocomplete="off" aria-label="Buscar ferramentas de PDF" />
         </div>
       </section>
 
       <!-- Chips de Atalho para os Temas -->
       <nav class="pdf-theme-nav" aria-label="Navegação rápida por tema">
-        <button class="pdf-nav-chip blue" data-target="#tema-organizar">
+        <button type="button" class="pdf-nav-chip blue" data-target="#tema-organizar">
           <span class="chip-dot"></span>
           <span>Organizar & Editar</span>
           <span class="chip-count">${PDF_THEMES[0].features.length}</span>
         </button>
-        <button class="pdf-nav-chip orange" data-target="#tema-converter-de">
+        <button type="button" class="pdf-nav-chip orange" data-target="#tema-converter-de">
           <span class="chip-dot"></span>
           <span>PDF para Outros</span>
           <span class="chip-count">${PDF_THEMES[1].features.length}</span>
         </button>
-        <button class="pdf-nav-chip green" data-target="#tema-converter-para">
+        <button type="button" class="pdf-nav-chip green" data-target="#tema-converter-para">
           <span class="chip-dot"></span>
           <span>Criar PDF</span>
           <span class="chip-count">${PDF_THEMES[2].features.length}</span>
         </button>
-        <button class="pdf-nav-chip purple" data-target="#tema-seguranca">
+        <button type="button" class="pdf-nav-chip purple" data-target="#tema-seguranca">
           <span class="chip-dot"></span>
           <span>Segurança & Diff</span>
           <span class="chip-count">${PDF_THEMES[3].features.length}</span>
@@ -415,7 +423,7 @@ export function renderPdfCategoryHub(container: HTMLElement, isHome: boolean = f
       </nav>
 
       <!-- Container de Seções Temáticas -->
-      <div id="pdf-themes-wrapper" style="display: flex; flex-direction: column; gap: 36px;">
+      <div id="pdf-themes-wrapper" style="display: flex; flex-direction: column; gap: 36px; min-width: 0;">
         ${PDF_THEMES.map((theme) => `
           <section class="pdf-theme-section" id="${theme.id}" data-theme-id="${theme.id}">
             <!-- Faixa Colorida Dividindo o Tema -->
@@ -435,7 +443,7 @@ export function renderPdfCategoryHub(container: HTMLElement, isHome: boolean = f
             <!-- Grid de Cards do Tema -->
             <div class="pdf-tools-grid">
               ${theme.features.map((feat) => `
-                <div class="pdf-feature-card ${theme.colorClass}" data-path="${feat.path}" data-search="${feat.name.toLowerCase()} ${feat.desc.toLowerCase()} ${feat.tag.toLowerCase()}">
+                <a href="${feat.path}" class="pdf-feature-card ${theme.colorClass}" data-search="${normalizeSearch(`${feat.name} ${feat.desc} ${feat.tag}`)}">
                   <div class="pdf-feature-card-main">
                     <div class="pdf-feature-icon">
                       ${feat.icon}
@@ -451,7 +459,7 @@ export function renderPdfCategoryHub(container: HTMLElement, isHome: boolean = f
                   <svg class="pdf-feature-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <polyline points="9 18 15 12 9 6"/>
                   </svg>
-                </div>
+                </a>
               `).join('')}
             </div>
           </section>
@@ -460,7 +468,7 @@ export function renderPdfCategoryHub(container: HTMLElement, isHome: boolean = f
 
       <!-- Estado de busca vazia -->
       <div id="pdf-search-empty-state" class="pdf-search-empty" style="display: none;">
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom: 12px; color: var(--text-tertiary);">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 12px auto; color: var(--text-tertiary);">
           <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
         </svg>
         <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">Nenhuma ferramenta encontrada</h3>
@@ -469,10 +477,10 @@ export function renderPdfCategoryHub(container: HTMLElement, isHome: boolean = f
 
       ${isHome ? `
         <!-- Seção de Utilitários Adicionais na Home -->
-        <div style="margin-top: 12px;">
+        <div style="margin-top: 8px;">
           <h2 class="section-title" style="margin-bottom: 14px;">Mais Ferramentas do Arsenal</h2>
           <div class="categories-grid" style="grid-template-columns: 1fr;">
-            <div class="category-card" data-path="#/utilitarios" style="padding: 20px;">
+            <a href="#/utilitarios" class="category-card" style="padding: 20px;">
               <div class="category-main" style="flex-direction: row; align-items: center; gap: 16px;">
                 <div class="category-icon-box" style="width: 44px; height: 44px;">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -482,15 +490,15 @@ export function renderPdfCategoryHub(container: HTMLElement, isHome: boolean = f
                     <rect x="3" y="14" width="7" height="7"></rect>
                   </svg>
                 </div>
-                <div>
+                <div style="min-width: 0;">
                   <div class="category-name" style="font-size: 1.05rem; font-weight: 700;">Utilitários Gerais & DevTools</div>
-                  <div class="category-desc">Acesse calculadoras financeiras, geradores de senha, conversores de unidades e ferramentas para desenvolvedores.</div>
+                  <div class="category-desc">Acesse calculadoras financeiras, geradores de senha, conversores de unidades, mini Excel e ferramentas para desenvolvedores.</div>
                 </div>
               </div>
               <svg class="chevron-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="9 18 15 12 9 6"/>
               </svg>
-            </div>
+            </a>
           </div>
         </div>
 
@@ -503,7 +511,7 @@ export function renderPdfCategoryHub(container: HTMLElement, isHome: boolean = f
   // Voltar ao início (se não estiver na Home)
   const btnBack = container.querySelector('#cat-btn-back') as HTMLButtonElement | null;
   btnBack?.addEventListener('click', () => {
-    window.location.hash = '#/';
+    store.goBack('#/');
   });
 
   if (isHome) {
@@ -511,22 +519,7 @@ export function renderPdfCategoryHub(container: HTMLElement, isHome: boolean = f
     if (adContainer) {
       adContainer.appendChild(renderAdSlot('ad-dashboard-bottom'));
     }
-
-    const utilCard = container.querySelector('.category-card[data-path="#/utilitarios"]');
-    utilCard?.addEventListener('click', () => {
-      window.location.hash = '#/utilitarios';
-    });
   }
-
-  // Navegação direta nos cards
-  container.querySelectorAll('.pdf-feature-card').forEach((card) => {
-    card.addEventListener('click', () => {
-      const path = card.getAttribute('data-path');
-      if (path) {
-        window.location.hash = path;
-      }
-    });
-  });
 
   // Rolagem suave nos chips de atalho
   container.querySelectorAll('.pdf-nav-chip').forEach((chip) => {
@@ -541,14 +534,14 @@ export function renderPdfCategoryHub(container: HTMLElement, isHome: boolean = f
     });
   });
 
-  // Busca instantânea em tempo real
+  // Busca instantânea em tempo real (insensível a acentos)
   const searchInput = container.querySelector('#pdf-search-input') as HTMLInputElement | null;
   const emptyState = container.querySelector('#pdf-search-empty-state') as HTMLElement | null;
   const sections = container.querySelectorAll('.pdf-theme-section') as NodeListOf<HTMLElement>;
 
   if (searchInput) {
     searchInput.addEventListener('input', () => {
-      const query = searchInput.value.toLowerCase().trim();
+      const query = normalizeSearch(searchInput.value.trim());
       let visibleTotal = 0;
 
       sections.forEach((section) => {
@@ -567,11 +560,7 @@ export function renderPdfCategoryHub(container: HTMLElement, isHome: boolean = f
         });
 
         // Oculta a seção inteira e a faixa colorida se nenhum card dela der match
-        if (sectionVisibleCards === 0) {
-          section.style.display = 'none';
-        } else {
-          section.style.display = 'flex';
-        }
+        section.style.display = sectionVisibleCards === 0 ? 'none' : 'flex';
       });
 
       if (emptyState) {
@@ -586,6 +575,7 @@ function renderGenericCategory(container: HTMLElement, categoryId: string): void
     id: categoryId,
     name: 'Ferramentas',
     desc: 'Lista de ferramentas disponíveis nesta categoria.',
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>`,
   };
 
   const tools = TOOLS_LIST.filter((t) => t.category === categoryId);
@@ -593,7 +583,7 @@ function renderGenericCategory(container: HTMLElement, categoryId: string): void
   container.innerHTML = `
     <div class="dashboard-hero">
       <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
-        <button class="btn-back" id="cat-btn-back" title="Voltar ao início">
+        <button type="button" class="btn-back" id="cat-btn-back" title="Voltar" aria-label="Voltar">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
           </svg>
@@ -603,17 +593,12 @@ function renderGenericCategory(container: HTMLElement, categoryId: string): void
       <p class="hero-subtitle">${cat.desc}</p>
     </div>
 
-    <div class="featured-grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
+    <div class="grid-cards-auto">
       ${tools.map((tool) => `
-        <div class="tool-card" data-path="${tool.path}">
+        <a href="${tool.path}" class="tool-card">
           <div class="tool-card-content">
             <div class="tool-icon-box">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="4" y="2" width="16" height="20" rx="2"/>
-                <line x1="8" y1="6" x2="16" y2="6"/>
-                <line x1="16" y1="14" x2="16" y2="18"/>
-                <path d="M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M8 18h.01M12 18h.01"/>
-              </svg>
+              ${cat.icon}
             </div>
             <div class="tool-card-info">
               <span class="tool-card-name">${tool.name}</span>
@@ -623,18 +608,11 @@ function renderGenericCategory(container: HTMLElement, categoryId: string): void
           <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="9 18 15 12 9 6"/>
           </svg>
-        </div>
+        </a>
       `).join('')}
     </div>
   `;
 
-  const btnBack = container.querySelector('#cat-btn-back') as HTMLButtonElement;
-  btnBack?.addEventListener('click', () => { window.location.hash = '#/'; });
-
-  container.querySelectorAll('.tool-card').forEach((el) => {
-    el.addEventListener('click', () => {
-      const path = el.getAttribute('data-path');
-      if (path) window.location.hash = path;
-    });
-  });
+  const btnBack = container.querySelector('#cat-btn-back') as HTMLButtonElement | null;
+  btnBack?.addEventListener('click', () => { store.goBack('#/utilitarios'); });
 }
