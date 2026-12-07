@@ -1,5 +1,6 @@
 import { store } from '../../app/store';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
 
 // Gerador minimalista e confiável de QR Code para Canvas (Versão 2/3 Byte Mode)
 function drawQrCodeOnCanvas(canvas: HTMLCanvasElement, text: string) {
@@ -120,7 +121,7 @@ export function renderGeneratorsView(container: HTMLElement): void {
           <input type="range" id="pass-len-range" min="8" max="48" value="16" style="width: 100%; cursor: pointer;" />
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;">
+        <div class="grid-2-col" style="margin-bottom: 16px;">
           <label style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; cursor: pointer;">
             <input type="checkbox" id="pass-opt-upper" checked /> Letras Maiúsculas (A-Z)
           </label>
@@ -142,7 +143,7 @@ export function renderGeneratorsView(container: HTMLElement): void {
       <div id="tab-gen-qr" class="gen-pane" style="display: none;">
         <div class="form-group">
           <label class="form-label">Texto ou URL para o QR Code</label>
-          <input type="text" id="qr-input" class="form-input" value="https://backpacktools.app" placeholder="https://exemplo.com ou texto" />
+          <input type="text" id="qr-input" class="form-input" value="https://arsenalpdf.app" placeholder="https://exemplo.com ou texto" />
         </div>
 
         <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; background: var(--bg-muted); border-radius: var(--radius-sm); border: 1px solid var(--border-color); margin-bottom: 16px;">
@@ -168,7 +169,7 @@ export function renderGeneratorsView(container: HTMLElement): void {
 
       <!-- Tab 4: Sorteador & Números -->
       <div id="tab-gen-random" class="gen-pane" style="display: none;">
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;" class="form-group">
+        <div class="grid-2-col form-group">
           <div>
             <label class="form-label">Valor Mínimo</label>
             <input type="number" id="rnd-min" class="form-input" value="1" />
@@ -196,15 +197,9 @@ export function renderGeneratorsView(container: HTMLElement): void {
     </div>
   `;
 
-  const btnBack = container.querySelector('#gen-btn-back') as HTMLButtonElement;
-  const btnFav = container.querySelector('#gen-btn-fav') as HTMLButtonElement;
   const tabs = container.querySelectorAll('.tab-btn');
 
-  btnBack.addEventListener('click', () => { window.location.hash = '#/'; });
-  btnFav.addEventListener('click', () => {
-    store.toggleFavorite('generators-tools');
-    btnFav.classList.toggle('active', store.getState().favorites.includes('generators-tools'));
-  });
+  bindToolHeader(container, { toolId: 'generators-tools', backBtnSelector: '#gen-btn-back', favBtnSelector: '#gen-btn-fav', fallbackHash: '#/utilitarios' });
 
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {

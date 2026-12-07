@@ -1,5 +1,6 @@
 import { store } from '../../app/store';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
 
 export function renderFitnessCalculator(container: HTMLElement): void {
   const isFav = store.getState().favorites.includes('fitness-calc');
@@ -61,7 +62,7 @@ export function renderFitnessCalculator(container: HTMLElement): void {
 
       <!-- Tab 2: BMR & TDEE -->
       <div id="tab-fit-bmr" class="fit-pane" style="display: none;">
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;" class="form-group">
+        <div class="grid-2-col form-group">
           <div>
             <label class="form-label">Sexo Biológico</label>
             <select id="bmr-gender" class="form-select">
@@ -74,7 +75,7 @@ export function renderFitnessCalculator(container: HTMLElement): void {
             <input type="number" id="bmr-age" class="form-input" value="28" />
           </div>
         </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;" class="form-group">
+        <div class="grid-2-col form-group">
           <div>
             <label class="form-label">Peso (kg)</label>
             <input type="number" id="bmr-weight" class="form-input" value="75" />
@@ -152,7 +153,7 @@ export function renderFitnessCalculator(container: HTMLElement): void {
           <label class="form-label">Distância Percorrida (km)</label>
           <input type="number" id="pace-dist" class="form-input" value="5" step="0.1" />
         </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;" class="form-group">
+        <div class="grid-3-col form-group">
           <div>
             <label class="form-label">Horas</label>
             <input type="number" id="pace-h" class="form-input" value="0" min="0" />
@@ -183,11 +184,11 @@ export function renderFitnessCalculator(container: HTMLElement): void {
       <div id="tab-fit-1rm" class="fit-pane" style="display: none;">
         <div class="form-group">
           <label class="form-label">Carga Utilizada (kg)</label>
-          <input type="number" id="1rm-weight" class="form-input" value="80" />
+          <input type="number" id="rm1-weight" class="form-input" value="80" />
         </div>
         <div class="form-group">
           <label class="form-label">Repetições Executadas (1 a 12)</label>
-          <input type="number" id="1rm-reps" class="form-input" value="6" min="1" max="15" />
+          <input type="number" id="rm1-reps" class="form-input" value="6" min="1" max="15" />
         </div>
         <div class="result-card">
           <div class="result-header">Estimativa de 1RM (Força Máxima)</div>
@@ -235,15 +236,9 @@ export function renderFitnessCalculator(container: HTMLElement): void {
     </div>
   `;
 
-  const btnBack = container.querySelector('#fit-btn-back') as HTMLButtonElement;
-  const btnFav = container.querySelector('#fit-btn-fav') as HTMLButtonElement;
   const tabs = container.querySelectorAll('.tab-btn');
 
-  btnBack.addEventListener('click', () => { window.location.hash = '#/'; });
-  btnFav.addEventListener('click', () => {
-    store.toggleFavorite('fitness-calc');
-    btnFav.classList.toggle('active', store.getState().favorites.includes('fitness-calc'));
-  });
+  bindToolHeader(container, { toolId: 'fitness-calc', backBtnSelector: '#fit-btn-back', favBtnSelector: '#fit-btn-fav', fallbackHash: '#/utilitarios' });
 
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
@@ -392,8 +387,8 @@ export function renderFitnessCalculator(container: HTMLElement): void {
   [paceD, paceH, paceM, paceS].forEach((el) => el.addEventListener('input', calcPace));
 
   // 1RM
-  const r1W = container.querySelector('#1rm-weight') as HTMLInputElement;
-  const r1R = container.querySelector('#1rm-reps') as HTMLInputElement;
+  const r1W = container.querySelector('#rm1-weight') as HTMLInputElement;
+  const r1R = container.querySelector('#rm1-reps') as HTMLInputElement;
 
   function calc1rm() {
     const w = parseFloat(r1W.value) || 0;

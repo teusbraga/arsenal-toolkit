@@ -1,5 +1,6 @@
 import { historyManager } from '../../core/history/history.manager';
 import { store } from '../../app/store';
+import { bindToolHeader } from '../../components/ToolHeader';
 
 export function renderSalaryCalculator(container: HTMLElement): void {
   const isFav = store.getState().favorites.includes('salary-calc');
@@ -56,16 +57,10 @@ export function renderSalaryCalculator(container: HTMLElement): void {
     </div>
   `;
 
-  const btnBack = container.querySelector('#salary-btn-back') as HTMLButtonElement;
-  const btnFav = container.querySelector('#salary-btn-fav') as HTMLButtonElement;
   const inputSalary = container.querySelector('#clt-salary') as HTMLInputElement;
   const inputBenefits = container.querySelector('#clt-benefits') as HTMLInputElement;
 
-  btnBack.addEventListener('click', () => { window.location.hash = '#/'; });
-  btnFav.addEventListener('click', () => {
-    store.toggleFavorite('salary-calc');
-    btnFav.classList.toggle('active', store.getState().favorites.includes('salary-calc'));
-  });
+  bindToolHeader(container, { toolId: 'salary-calc', backBtnSelector: '#salary-btn-back', favBtnSelector: '#salary-btn-fav', fallbackHash: '#/utilitarios' });
 
   function calculate() {
     const gross = parseFloat(inputSalary.value) || 0;

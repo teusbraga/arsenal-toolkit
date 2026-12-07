@@ -1,5 +1,6 @@
 import { store } from '../../app/store';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
 
 export function renderDatesCalculator(container: HTMLElement): void {
   const isFav = store.getState().favorites.includes('dates-calc');
@@ -66,7 +67,7 @@ export function renderDatesCalculator(container: HTMLElement): void {
           <input type="date" id="add-base-date" class="form-input" value="${today}" />
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 140px; gap: 8px;" class="form-group">
+        <div class="grid-field-pair--reverse form-group">
           <div>
             <label class="form-label">Quantidade</label>
             <input type="number" id="add-days-qty" class="form-input" value="15" />
@@ -95,15 +96,9 @@ export function renderDatesCalculator(container: HTMLElement): void {
     </div>
   `;
 
-  const btnBack = container.querySelector('#date-btn-back') as HTMLButtonElement;
-  const btnFav = container.querySelector('#date-btn-fav') as HTMLButtonElement;
   const tabs = container.querySelectorAll('.tab-btn');
 
-  btnBack.addEventListener('click', () => { window.location.hash = '#/'; });
-  btnFav.addEventListener('click', () => {
-    store.toggleFavorite('dates-calc');
-    btnFav.classList.toggle('active', store.getState().favorites.includes('dates-calc'));
-  });
+  bindToolHeader(container, { toolId: 'dates-calc', backBtnSelector: '#date-btn-back', favBtnSelector: '#date-btn-fav', fallbackHash: '#/utilitarios' });
 
   const tabDiff = container.querySelector('#tab-date-diff') as HTMLElement;
   const tabAdd = container.querySelector('#tab-date-add') as HTMLElement;

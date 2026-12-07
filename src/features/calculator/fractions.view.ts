@@ -1,5 +1,6 @@
 import { historyManager } from '../../core/history/history.manager';
 import { store } from '../../app/store';
+import { bindToolHeader } from '../../components/ToolHeader';
 
 function gcd(a: number, b: number): number {
   a = Math.abs(a);
@@ -47,7 +48,7 @@ export function renderFractionsCalculator(container: HTMLElement): void {
 
       <!-- Tab 1: Operações -->
       <div id="tab-operations" class="tab-pane">
-        <div style="display: flex; align-items: center; justify-content: center; gap: 14px; background: var(--bg-muted); padding: 20px; border-radius: var(--radius-sm); margin-bottom: 20px;">
+        <div style="display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; background: var(--bg-muted); padding: 16px; border-radius: var(--radius-sm); margin-bottom: 20px;">
           <!-- Fração 1 -->
           <div style="display: flex; flex-direction: column; width: 70px; gap: 4px;">
             <input type="number" id="f1-num" class="form-input" value="3" style="text-align: center;" />
@@ -137,15 +138,9 @@ export function renderFractionsCalculator(container: HTMLElement): void {
     </div>
   `;
 
-  const btnBack = container.querySelector('#frac-btn-back') as HTMLButtonElement;
-  const btnFav = container.querySelector('#frac-btn-fav') as HTMLButtonElement;
   const tabs = container.querySelectorAll('.tab-btn');
 
-  btnBack.addEventListener('click', () => { window.location.hash = '#/'; });
-  btnFav.addEventListener('click', () => {
-    store.toggleFavorite('fractions-calc');
-    btnFav.classList.toggle('active', store.getState().favorites.includes('fractions-calc'));
-  });
+  bindToolHeader(container, { toolId: 'fractions-calc', backBtnSelector: '#frac-btn-back', favBtnSelector: '#frac-btn-fav', fallbackHash: '#/utilitarios' });
 
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {

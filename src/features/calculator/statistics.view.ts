@@ -1,5 +1,6 @@
 import { historyManager } from '../../core/history/history.manager';
 import { store } from '../../app/store';
+import { bindToolHeader } from '../../components/ToolHeader';
 
 export function renderStatisticsCalculator(container: HTMLElement): void {
   const isFav = store.getState().favorites.includes('statistics-calc');
@@ -30,7 +31,7 @@ export function renderStatisticsCalculator(container: HTMLElement): void {
       <div class="result-card">
         <div class="result-header">Métricas Centrais & Dispersão</div>
         
-        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+        <div class="grid-2-col">
           <div class="result-row">
             <span class="result-label">Média</span>
             <span class="result-value highlight" id="st-mean">18,60</span>
@@ -68,15 +69,9 @@ export function renderStatisticsCalculator(container: HTMLElement): void {
     </div>
   `;
 
-  const btnBack = container.querySelector('#stat-btn-back') as HTMLButtonElement;
-  const btnFav = container.querySelector('#stat-btn-fav') as HTMLButtonElement;
   const statInput = container.querySelector('#stat-input') as HTMLTextAreaElement;
 
-  btnBack.addEventListener('click', () => { window.location.hash = '#/'; });
-  btnFav.addEventListener('click', () => {
-    store.toggleFavorite('statistics-calc');
-    btnFav.classList.toggle('active', store.getState().favorites.includes('statistics-calc'));
-  });
+  bindToolHeader(container, { toolId: 'statistics-calc', backBtnSelector: '#stat-btn-back', favBtnSelector: '#stat-btn-fav', fallbackHash: '#/utilitarios' });
 
   const meanEl = container.querySelector('#st-mean') as HTMLElement;
   const medianEl = container.querySelector('#st-median') as HTMLElement;

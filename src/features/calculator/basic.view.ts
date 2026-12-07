@@ -1,11 +1,12 @@
 import { historyManager } from '../../core/history/history.manager';
 import { store } from '../../app/store';
+import { bindToolHeader } from '../../components/ToolHeader';
 
 export function renderBasicCalculator(container: HTMLElement): void {
   const isFav = store.getState().favorites.includes('basic-calc');
 
   container.innerHTML = `
-    <div class="tool-view-wrapper" style="max-width: 420px;">
+    <div class="tool-view-wrapper tool-view-wrapper--compact">
       <div class="tool-view-header">
         <div class="tool-header-left">
           <button class="btn-back" id="basic-btn-back" title="Voltar">
@@ -30,7 +31,7 @@ export function renderBasicCalculator(container: HTMLElement): void {
 
       <!-- Teclado Numérico Sóbrio -->
       <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;">
-        <button class="calc-btn op" data-val="C" style="background: #FEE2E2; color: #DC2626;">C</button>
+        <button class="calc-btn op" data-val="C" style="background: var(--status-danger-bg); color: var(--status-danger);">C</button>
         <button class="calc-btn op" data-val="(">(</button>
         <button class="calc-btn op" data-val=")">)</button>
         <button class="calc-btn op" data-val="/">÷</button>
@@ -79,19 +80,13 @@ export function renderBasicCalculator(container: HTMLElement): void {
     </style>
   `;
 
-  const btnBack = container.querySelector('#basic-btn-back') as HTMLButtonElement;
-  const btnFav = container.querySelector('#basic-btn-fav') as HTMLButtonElement;
   const exprEl = container.querySelector('#calc-expression') as HTMLElement;
   const dispEl = container.querySelector('#calc-display') as HTMLElement;
 
   let currentInput = '0';
   let expression = '';
 
-  btnBack.addEventListener('click', () => { window.location.hash = '#/'; });
-  btnFav.addEventListener('click', () => {
-    store.toggleFavorite('basic-calc');
-    btnFav.classList.toggle('active', store.getState().favorites.includes('basic-calc'));
-  });
+  bindToolHeader(container, { toolId: 'basic-calc', backBtnSelector: '#basic-btn-back', favBtnSelector: '#basic-btn-fav', fallbackHash: '#/utilitarios' });
 
   container.querySelectorAll('.calc-btn').forEach((btn) => {
     btn.addEventListener('click', () => {

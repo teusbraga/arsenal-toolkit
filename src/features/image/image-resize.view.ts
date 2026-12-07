@@ -1,5 +1,7 @@
 import { ImageService } from './image.service';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
+import { showToast } from '../../components/Toast';
 
 export function renderImageResize(container: HTMLElement) {
   let selectedFile: File | null = null;
@@ -10,6 +12,7 @@ export function renderImageResize(container: HTMLElement) {
   let isProcessing = false;
 
   container.innerHTML = `
+    <div class="tool-view-wrapper">
     <div class="tool-view-header">
       <div class="tool-header-left">
         <button class="btn-back" id="btn-back-img-res" title="Voltar">
@@ -33,8 +36,8 @@ export function renderImageResize(container: HTMLElement) {
 
     <div id="img-res-workspace-area" style="display: none;">
       
-      <div style="background: var(--bg-surface); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color); text-align: center; margin-bottom: 24px;">
-        <img id="img-res-preview" style="max-width: 100%; max-height: 250px; border-radius: 4px; object-fit: contain; background: #eee; margin-bottom: 12px;" />
+      <div style="background: var(--bg-page); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color); text-align: center; margin-bottom: 24px;">
+        <img id="img-res-preview" style="max-width: 100%; max-height: 250px; border-radius: 4px; object-fit: contain; background: var(--bg-muted); margin: 0 auto 12px auto;" />
         <div style="color: var(--text-secondary); font-size: 0.9rem;">
           Original: <strong id="img-res-orig-dim">0 x 0 px</strong>
         </div>
@@ -64,10 +67,10 @@ export function renderImageResize(container: HTMLElement) {
         </div>
         
         <div style="display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap;">
-          <button class="btn-back btn-percent" data-val="0.25" style="flex: 1; padding: 8px;">25%</button>
-          <button class="btn-back btn-percent" data-val="0.5" style="flex: 1; padding: 8px;">50%</button>
-          <button class="btn-back btn-percent" data-val="0.75" style="flex: 1; padding: 8px;">75%</button>
-          <button class="btn-back btn-percent" data-val="2" style="flex: 1; padding: 8px;">200%</button>
+          <button class="btn-secondary btn-percent" data-val="0.25" style="flex: 1 1 64px;">25%</button>
+          <button class="btn-secondary btn-percent" data-val="0.5" style="flex: 1 1 64px;">50%</button>
+          <button class="btn-secondary btn-percent" data-val="0.75" style="flex: 1 1 64px;">75%</button>
+          <button class="btn-secondary btn-percent" data-val="2" style="flex: 1 1 64px;">200%</button>
         </div>
 
       </div>
@@ -77,13 +80,15 @@ export function renderImageResize(container: HTMLElement) {
         Baixar Imagem
       </button>
 
-      <button class="btn-back" id="btn-reset-img-res" style="width: 100%; justify-content: center; margin-top: 12px; height: 44px;">
+      <button class="btn-secondary" id="btn-reset-img-res" style="width: 100%; justify-content: center; margin-top: 12px; height: 44px;">
         Trocar Imagem
       </button>
     </div>
+    </div>
   `;
 
-  const btnBack = container.querySelector('#btn-back-img-res') as HTMLButtonElement;
+  bindToolHeader(container, { toolId: 'image-resize', backBtnSelector: '#btn-back-img-res', favBtnSelector: '#btn-fav-img-res', fallbackHash: '#/utilitarios' });
+
   const dropzone = container.querySelector('#img-res-dropzone') as HTMLDivElement;
   const fileInput = container.querySelector('#img-res-file-input') as HTMLInputElement;
   
@@ -103,8 +108,6 @@ export function renderImageResize(container: HTMLElement) {
   const btnExecute = container.querySelector('#btn-img-res-execute') as HTMLButtonElement;
   const btnReset = container.querySelector('#btn-reset-img-res') as HTMLButtonElement;
 
-  btnBack.addEventListener('click', () => { window.location.hash = ''; });
-  
   btnReset.addEventListener('click', () => {
     setupArea.style.display = 'block';
     workspaceArea.style.display = 'none';
@@ -129,7 +132,7 @@ export function renderImageResize(container: HTMLElement) {
   });
 
   async function handleFile(file: File) {
-    if (!file.type.startsWith('image/')) return alert('Selecione uma imagem válida.');
+    if (!file.type.startsWith('image/')) { showToast('Selecione uma imagem válida.', 'error'); return; }
     
     selectedFile = file;
     
@@ -150,7 +153,7 @@ export function renderImageResize(container: HTMLElement) {
       setupArea.style.display = 'none';
       workspaceArea.style.display = 'block';
     } catch (e) {
-      alert('Não foi possível ler as dimensões da imagem.');
+      showToast('Não foi possível ler as dimensões da imagem.', 'error');
     }
   }
 
@@ -202,7 +205,8 @@ export function renderImageResize(container: HTMLElement) {
     const h = parseInt(inputH.value, 10);
     
     if (isNaN(w) || isNaN(h) || w <= 0 || h <= 0) {
-      return alert('Dimensões inválidas.');
+      showToast('Dimensões inválidas.', 'error');
+      return;
     }
 
     isProcessing = true;
@@ -239,7 +243,7 @@ export function renderImageResize(container: HTMLElement) {
       );
     } catch (err) {
       console.error(err);
-      alert('Erro ao redimensionar a imagem.');
+      showToast('Erro ao redimensionar a imagem.', 'error');
     } finally {
       isProcessing = false;
       btnExecute.disabled = false;

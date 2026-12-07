@@ -1,5 +1,6 @@
 import { store } from '../../app/store';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
 
 type UnitCategory =
   | 'length'
@@ -196,7 +197,7 @@ export function renderUnitsConverter(container: HTMLElement): void {
       <!-- Formulário de Conversão -->
       <div class="form-group">
         <label class="form-label">De</label>
-        <div style="display: grid; grid-template-columns: 210px 1fr; gap: 8px;">
+        <div class="grid-field-pair">
           <select id="unit-from-select" class="form-select"></select>
           <input type="number" id="unit-from-input" class="form-input" value="1" step="any" />
         </div>
@@ -204,7 +205,7 @@ export function renderUnitsConverter(container: HTMLElement): void {
 
       <div class="form-group">
         <label class="form-label">Para</label>
-        <div style="display: grid; grid-template-columns: 210px 1fr; gap: 8px;">
+        <div class="grid-field-pair">
           <select id="unit-to-select" class="form-select"></select>
           <input type="text" id="unit-to-input" class="form-input" readonly style="background-color: var(--bg-muted); font-weight: 600; font-family: var(--font-mono);" />
         </div>
@@ -220,8 +221,6 @@ export function renderUnitsConverter(container: HTMLElement): void {
     </div>
   `;
 
-  const btnBack = container.querySelector('#units-btn-back') as HTMLButtonElement;
-  const btnFav = container.querySelector('#units-btn-fav') as HTMLButtonElement;
   const tabs = container.querySelectorAll('.tab-btn');
   const selectFrom = container.querySelector('#unit-from-select') as HTMLSelectElement;
   const selectTo = container.querySelector('#unit-to-select') as HTMLSelectElement;
@@ -229,11 +228,7 @@ export function renderUnitsConverter(container: HTMLElement): void {
   const inputTo = container.querySelector('#unit-to-input') as HTMLInputElement;
   const ratioLabel = container.querySelector('#unit-ratio-label') as HTMLElement;
 
-  btnBack.addEventListener('click', () => { window.location.hash = '#/'; });
-  btnFav.addEventListener('click', () => {
-    store.toggleFavorite('units-converter');
-    btnFav.classList.toggle('active', store.getState().favorites.includes('units-converter'));
-  });
+  bindToolHeader(container, { toolId: 'units-converter', backBtnSelector: '#units-btn-back', favBtnSelector: '#units-btn-fav', fallbackHash: '#/utilitarios' });
 
   function populateSelects() {
     const list = UNIT_DATA[currentCategory].units;

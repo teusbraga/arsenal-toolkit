@@ -1,5 +1,6 @@
 import { store } from '../../app/store';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
 
 interface CurrencyRates {
   [key: string]: number;
@@ -54,7 +55,7 @@ export function renderCurrencyConverter(container: HTMLElement): void {
       <!-- Formulário de Conversão -->
       <div class="form-group">
         <label class="form-label">De</label>
-        <div style="display: grid; grid-template-columns: 110px 1fr; gap: 8px;">
+        <div class="grid-field-pair--compact">
           <select id="curr-from-select" class="form-select">
             <option value="USD" selected>🇺🇸 USD</option>
             <option value="BRL">🇧🇷 BRL</option>
@@ -69,7 +70,7 @@ export function renderCurrencyConverter(container: HTMLElement): void {
 
       <div class="form-group">
         <label class="form-label">Para</label>
-        <div style="display: grid; grid-template-columns: 110px 1fr; gap: 8px;">
+        <div class="grid-field-pair--compact">
           <select id="curr-to-select" class="form-select">
             <option value="BRL" selected>🇧🇷 BRL</option>
             <option value="USD">🇺🇸 USD</option>
@@ -94,8 +95,6 @@ export function renderCurrencyConverter(container: HTMLElement): void {
     </div>
   `;
 
-  const btnBack = container.querySelector('#curr-btn-back') as HTMLButtonElement;
-  const btnFav = container.querySelector('#curr-btn-fav') as HTMLButtonElement;
   const selectFrom = container.querySelector('#curr-from-select') as HTMLSelectElement;
   const selectTo = container.querySelector('#curr-to-select') as HTMLSelectElement;
   const inputFrom = container.querySelector('#curr-from-input') as HTMLInputElement;
@@ -103,15 +102,7 @@ export function renderCurrencyConverter(container: HTMLElement): void {
   const rateLabel = container.querySelector('#curr-rate-label') as HTMLElement;
   const popularList = container.querySelector('#popular-currencies-list') as HTMLElement;
 
-  btnBack.addEventListener('click', () => {
-    window.location.hash = '#/';
-  });
-
-  btnFav.addEventListener('click', () => {
-    store.toggleFavorite('currency-converter');
-    const updated = store.getState().favorites.includes('currency-converter');
-    btnFav.classList.toggle('active', updated);
-  });
+  bindToolHeader(container, { toolId: 'currency-converter', backBtnSelector: '#curr-btn-back', favBtnSelector: '#curr-btn-fav', fallbackHash: '#/utilitarios' });
 
   function renderPopularList() {
     const populars = [

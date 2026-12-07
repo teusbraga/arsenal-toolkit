@@ -1,5 +1,6 @@
 import { historyManager } from '../../core/history/history.manager';
 import { store } from '../../app/store';
+import { bindToolHeader } from '../../components/ToolHeader';
 
 export function renderPercentageCalculator(container: HTMLElement): void {
   const isFav = store.getState().favorites.includes('percentage-calc');
@@ -25,49 +26,42 @@ export function renderPercentageCalculator(container: HTMLElement): void {
       <!-- Cálculo 1: Quanto é X% de Y? -->
       <div class="form-group" style="padding: 16px; background: var(--bg-muted); border-radius: var(--radius-sm); margin-bottom: 16px;">
         <label class="form-label" style="font-weight: 600;">1. Quanto é X% de Y?</label>
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <input type="number" id="p1-x" class="form-input" value="15" style="width: 90px;" />
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <input type="number" id="p1-x" class="form-input" value="15" style="width: 82px; flex: 0 0 auto;" />
           <span>% de</span>
-          <input type="number" id="p1-y" class="form-input" value="200" style="flex: 1;" />
+          <input type="number" id="p1-y" class="form-input" value="200" style="flex: 1 1 110px; min-width: 90px;" />
           <span>=</span>
-          <span id="p1-res" style="font-weight: 700; font-family: var(--font-mono); font-size: 1.1rem; min-width: 70px;">30</span>
+          <span id="p1-res" style="font-weight: 700; font-family: var(--font-mono); font-size: 1.1rem; min-width: 60px;">30</span>
         </div>
       </div>
 
       <!-- Cálculo 2: X é quantos % de Y? -->
       <div class="form-group" style="padding: 16px; background: var(--bg-muted); border-radius: var(--radius-sm); margin-bottom: 16px;">
         <label class="form-label" style="font-weight: 600;">2. O valor X é quantos % do total Y?</label>
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <input type="number" id="p2-x" class="form-input" value="50" style="flex: 1;" />
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <input type="number" id="p2-x" class="form-input" value="50" style="flex: 1 1 90px; min-width: 80px;" />
           <span>do total</span>
-          <input type="number" id="p2-y" class="form-input" value="250" style="flex: 1;" />
+          <input type="number" id="p2-y" class="form-input" value="250" style="flex: 1 1 90px; min-width: 80px;" />
           <span>=</span>
-          <span id="p2-res" style="font-weight: 700; font-family: var(--font-mono); font-size: 1.1rem; min-width: 70px;">20%</span>
+          <span id="p2-res" style="font-weight: 700; font-family: var(--font-mono); font-size: 1.1rem; min-width: 60px;">20%</span>
         </div>
       </div>
 
       <!-- Cálculo 3: Variação Percentual (Aumento ou Queda) -->
       <div class="form-group" style="padding: 16px; background: var(--bg-muted); border-radius: var(--radius-sm);">
         <label class="form-label" style="font-weight: 600;">3. Variação percentual de X para Y</label>
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <input type="number" id="p3-x" class="form-input" value="100" style="flex: 1;" />
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <input type="number" id="p3-x" class="form-input" value="100" style="flex: 1 1 90px; min-width: 80px;" />
           <span>para</span>
-          <input type="number" id="p3-y" class="form-input" value="130" style="flex: 1;" />
+          <input type="number" id="p3-y" class="form-input" value="130" style="flex: 1 1 90px; min-width: 80px;" />
           <span>=</span>
-          <span id="p3-res" style="font-weight: 700; font-family: var(--font-mono); font-size: 1.1rem; min-width: 70px; color: var(--status-success);">+30%</span>
+          <span id="p3-res" style="font-weight: 700; font-family: var(--font-mono); font-size: 1.1rem; min-width: 60px; color: var(--status-success);">+30%</span>
         </div>
       </div>
     </div>
   `;
 
-  const btnBack = container.querySelector('#perc-btn-back') as HTMLButtonElement;
-  const btnFav = container.querySelector('#perc-btn-fav') as HTMLButtonElement;
-
-  btnBack.addEventListener('click', () => { window.location.hash = '#/'; });
-  btnFav.addEventListener('click', () => {
-    store.toggleFavorite('percentage-calc');
-    btnFav.classList.toggle('active', store.getState().favorites.includes('percentage-calc'));
-  });
+  bindToolHeader(container, { toolId: 'percentage-calc', backBtnSelector: '#perc-btn-back', favBtnSelector: '#perc-btn-fav', fallbackHash: '#/utilitarios' });
 
   // Cálculo 1
   const p1x = container.querySelector('#p1-x') as HTMLInputElement;

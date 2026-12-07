@@ -1,5 +1,6 @@
 import { historyManager } from '../../core/history/history.manager';
 import { store } from '../../app/store';
+import { bindToolHeader } from '../../components/ToolHeader';
 
 export function renderMatricesCalculator(container: HTMLElement): void {
   const isFav = store.getState().favorites.includes('matrices-calc');
@@ -72,8 +73,6 @@ export function renderMatricesCalculator(container: HTMLElement): void {
     </div>
   `;
 
-  const btnBack = container.querySelector('#mat-btn-back') as HTMLButtonElement;
-  const btnFav = container.querySelector('#mat-btn-fav') as HTMLButtonElement;
   const tabs = container.querySelectorAll('.tab-btn');
   const box2 = container.querySelector('#mat-2x2-box') as HTMLElement;
   const box3 = container.querySelector('#mat-3x3-box') as HTMLElement;
@@ -83,11 +82,7 @@ export function renderMatricesCalculator(container: HTMLElement): void {
 
   let currentDim = 2;
 
-  btnBack.addEventListener('click', () => { window.location.hash = '#/'; });
-  btnFav.addEventListener('click', () => {
-    store.toggleFavorite('matrices-calc');
-    btnFav.classList.toggle('active', store.getState().favorites.includes('matrices-calc'));
-  });
+  bindToolHeader(container, { toolId: 'matrices-calc', backBtnSelector: '#mat-btn-back', favBtnSelector: '#mat-btn-fav', fallbackHash: '#/utilitarios' });
 
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {

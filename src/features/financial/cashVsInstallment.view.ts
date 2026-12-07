@@ -1,5 +1,6 @@
 import { store } from '../../app/store';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
 
 export function renderCashVsInstallment(container: HTMLElement): void {
   const isFav = store.getState().favorites.includes('cash-vs-installment');
@@ -37,7 +38,7 @@ export function renderCashVsInstallment(container: HTMLElement): void {
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;" class="form-group">
+        <div class="grid-2-col form-group">
           <div>
             <label class="form-label">Desconto À Vista (%)</label>
             <input type="number" id="cvi-discount" class="form-input" value="10" step="0.5" />
@@ -80,7 +81,7 @@ export function renderCashVsInstallment(container: HTMLElement): void {
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;" class="form-group">
+        <div class="grid-2-col form-group">
           <div>
             <label class="form-label">Despesas Variáveis + Impostos (%)</label>
             <input type="number" id="mk-expenses" class="form-input" value="15" step="0.5" />
@@ -110,15 +111,9 @@ export function renderCashVsInstallment(container: HTMLElement): void {
     </div>
   `;
 
-  const btnBack = container.querySelector('#cvi-btn-back') as HTMLButtonElement;
-  const btnFav = container.querySelector('#cvi-btn-fav') as HTMLButtonElement;
   const tabs = container.querySelectorAll('.tab-btn');
 
-  btnBack.addEventListener('click', () => { window.location.hash = '#/'; });
-  btnFav.addEventListener('click', () => {
-    store.toggleFavorite('cash-vs-installment');
-    btnFav.classList.toggle('active', store.getState().favorites.includes('cash-vs-installment'));
-  });
+  bindToolHeader(container, { toolId: 'cash-vs-installment', backBtnSelector: '#cvi-btn-back', favBtnSelector: '#cvi-btn-fav', fallbackHash: '#/utilitarios' });
 
   const tabInst = container.querySelector('#tab-cvi-inst') as HTMLElement;
   const tabMarkup = container.querySelector('#tab-cvi-markup') as HTMLElement;

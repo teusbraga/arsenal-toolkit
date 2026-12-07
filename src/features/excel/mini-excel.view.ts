@@ -1,5 +1,6 @@
 import { ExcelService, SheetGrid, CellData } from './excel.service';
 import { historyManager } from '../../core/history/history.manager';
+import { bindToolHeader } from '../../components/ToolHeader';
 
 export function renderMiniExcel(container: HTMLElement) {
   let numCols = 6;
@@ -26,6 +27,7 @@ export function renderMiniExcel(container: HTMLElement) {
   }
 
   container.innerHTML = `
+  <div class="tool-view-wrapper tool-view-wrapper--wide">
     <div class="tool-view-header">
       <div class="tool-header-left">
         <button class="btn-back" id="btn-back-excel" title="Voltar">
@@ -44,59 +46,59 @@ export function renderMiniExcel(container: HTMLElement) {
       <!-- Row 1: File Actions & Templates -->
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
         <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-          <select id="excel-template-select" class="form-input" style="height: 34px; padding: 2px 10px; font-size: 0.85rem; width: auto;">
+          <select id="excel-template-select" class="form-input" style="height: 36px; padding: 2px 10px; font-size: 0.85rem; width: auto; max-width: 100%;">
             <option value="financial">Modelo: Orçamento Mensal</option>
             <option value="sales">Modelo: Vendas & Comissões</option>
             <option value="blank">Planilha em Branco</option>
           </select>
           
-          <button class="btn-back" id="btn-excel-import" style="height: 34px; padding: 0 10px; font-size: 0.85rem;" title="Importar arquivo CSV">
-            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <button class="btn-secondary btn-sm" id="btn-excel-import" title="Importar arquivo CSV">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             Importar CSV
           </button>
           <input type="file" id="excel-file-csv" accept=".csv,text/csv" style="display: none;" />
 
-          <button class="btn-back" id="btn-excel-export" style="height: 34px; padding: 0 10px; font-size: 0.85rem;" title="Baixar como arquivo CSV">
-            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <button class="btn-secondary btn-sm" id="btn-excel-export" title="Baixar como arquivo CSV">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             Exportar CSV
           </button>
         </div>
 
-        <div style="display: flex; gap: 6px; align-items: center;">
-          <button class="btn-back" id="btn-excel-add-row" style="height: 34px; padding: 0 8px; font-size: 0.8rem;" title="Adicionar Linha">+ Linha</button>
-          <button class="btn-back" id="btn-excel-del-row" style="height: 34px; padding: 0 8px; font-size: 0.8rem;" title="Remover Linha">- Linha</button>
-          <button class="btn-back" id="btn-excel-add-col" style="height: 34px; padding: 0 8px; font-size: 0.8rem;" title="Adicionar Coluna">+ Coluna</button>
-          <button class="btn-back" id="btn-excel-del-col" style="height: 34px; padding: 0 8px; font-size: 0.8rem;" title="Remover Coluna">- Coluna</button>
-          <button class="btn-back" id="btn-excel-clear" style="height: 34px; padding: 0 8px; font-size: 0.8rem; color: #ef4444;" title="Limpar células">Limpar</button>
+        <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+          <button class="btn-secondary btn-sm" id="btn-excel-add-row" title="Adicionar Linha">+ Linha</button>
+          <button class="btn-secondary btn-sm" id="btn-excel-del-row" title="Remover Linha">- Linha</button>
+          <button class="btn-secondary btn-sm" id="btn-excel-add-col" title="Adicionar Coluna">+ Coluna</button>
+          <button class="btn-secondary btn-sm" id="btn-excel-del-col" title="Remover Coluna">- Coluna</button>
+          <button class="btn-secondary btn-sm btn-danger-outline" id="btn-excel-clear" title="Limpar células">Limpar</button>
         </div>
       </div>
 
       <!-- Row 2: Formatting Toolbar -->
       <div style="display: flex; gap: 8px; align-items: center; border-top: 1px solid var(--border-color); padding-top: 8px; flex-wrap: wrap;">
         <!-- Bold & Italic -->
-        <button class="btn-back" id="btn-fmt-bold" style="width: 32px; height: 32px; padding: 0; font-weight: bold; font-family: serif;" title="Negrito">B</button>
-        <button class="btn-back" id="btn-fmt-italic" style="width: 32px; height: 32px; padding: 0; font-style: italic; font-family: serif;" title="Itálico">I</button>
+        <button class="btn-secondary btn-icon-sm" id="btn-fmt-bold" style="font-weight: bold; font-family: serif;" title="Negrito">B</button>
+        <button class="btn-secondary btn-icon-sm" id="btn-fmt-italic" style="font-style: italic; font-family: serif;" title="Itálico">I</button>
 
         <div style="width: 1px; height: 20px; background: var(--border-color); margin: 0 4px;"></div>
 
         <!-- Alignment -->
-        <button class="btn-back" id="btn-align-left" style="width: 32px; height: 32px; padding: 0;" title="Alinhar à Esquerda">
+        <button class="btn-secondary btn-icon-sm" id="btn-align-left" title="Alinhar à Esquerda">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>
         </button>
-        <button class="btn-back" id="btn-align-center" style="width: 32px; height: 32px; padding: 0;" title="Centralizar">
+        <button class="btn-secondary btn-icon-sm" id="btn-align-center" title="Centralizar">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="10" x2="6" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="18" y1="18" x2="6" y2="18"/></svg>
         </button>
-        <button class="btn-back" id="btn-align-right" style="width: 32px; height: 32px; padding: 0;" title="Alinhar à Direita">
+        <button class="btn-secondary btn-icon-sm" id="btn-align-right" title="Alinhar à Direita">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="21" y1="10" x2="7" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="7" y2="18"/></svg>
         </button>
 
         <div style="width: 1px; height: 20px; background: var(--border-color); margin: 0 4px;"></div>
 
         <!-- Format Types -->
-        <button class="btn-back" id="btn-fmt-currency" style="height: 32px; padding: 0 8px; font-size: 0.8rem;" title="Formato Moeda (R$)">R$</button>
-        <button class="btn-back" id="btn-fmt-percent" style="height: 32px; padding: 0 8px; font-size: 0.8rem;" title="Formato Porcentagem (%)">%</button>
-        <button class="btn-back" id="btn-fmt-number" style="height: 32px; padding: 0 8px; font-size: 0.8rem;" title="Formato Numérico Padrão">123</button>
-        <button class="btn-back" id="btn-fmt-text" style="height: 32px; padding: 0 8px; font-size: 0.8rem;" title="Texto Sem Formatação">ABC</button>
+        <button class="btn-secondary btn-sm" id="btn-fmt-currency" title="Formato Moeda (R$)">R$</button>
+        <button class="btn-secondary btn-sm" id="btn-fmt-percent" title="Formato Porcentagem (%)">%</button>
+        <button class="btn-secondary btn-sm" id="btn-fmt-number" title="Formato Numérico Padrão">123</button>
+        <button class="btn-secondary btn-sm" id="btn-fmt-text" title="Texto Sem Formatação">ABC</button>
 
         <div style="margin-left: auto; font-size: 0.8rem; color: var(--text-tertiary);">
           Fórmulas suportadas: <code>=SOMA(A1:A5)</code>, <code>=MEDIA(B1:B5)</code>, <code>=A1*B1</code>
@@ -107,15 +109,15 @@ export function renderMiniExcel(container: HTMLElement) {
 
     <!-- Formula Bar (fx) -->
     <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; padding: 6px 12px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
-      <div id="excel-active-cell-box" style="font-weight: 700; font-family: monospace; font-size: 0.9rem; min-width: 48px; text-align: center; background: var(--bg-page); border: 1px solid var(--border-color); border-radius: 4px; padding: 4px 6px;">
+      <div id="excel-active-cell-box" style="font-weight: 700; font-family: var(--font-mono); font-size: 0.9rem; min-width: 48px; text-align: center; background: var(--bg-page); border: 1px solid var(--border-color); border-radius: 4px; padding: 4px 6px;">
         A1
       </div>
       <span style="font-weight: 700; font-style: italic; color: var(--text-tertiary); font-size: 1rem;">fx</span>
-      <input type="text" id="excel-formula-input" class="form-input" placeholder="Digite um valor ou fórmula (ex: =SOMA(A1:A4) ou =B2*0.1)" style="flex: 1; height: 32px; font-family: monospace; font-size: 0.85rem;" />
+      <input type="text" id="excel-formula-input" class="form-input" placeholder="Digite um valor ou fórmula (ex: =SOMA(A1:A4) ou =B2*0.1)" style="flex: 1; min-width: 0; height: 34px; font-family: var(--font-mono); font-size: 0.85rem;" />
     </div>
 
     <!-- Spreadsheet Grid Container -->
-    <div id="excel-grid-wrapper" style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; overflow: auto; max-height: 520px; position: relative;">
+    <div id="excel-grid-wrapper" style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; overflow: auto; max-height: 520px; width: 100%; max-width: 100%; position: relative;">
       <table id="excel-table" style="border-collapse: collapse; width: max-content; min-width: 100%; font-size: 0.85rem; user-select: none;">
         <thead id="excel-thead"></thead>
         <tbody id="excel-tbody"></tbody>
@@ -123,13 +125,20 @@ export function renderMiniExcel(container: HTMLElement) {
     </div>
 
     <!-- Status Bar -->
-    <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; font-size: 0.8rem; color: var(--text-secondary); margin-top: 8px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 12px; font-size: 0.8rem; color: var(--text-secondary); margin-top: 8px;">
       <span id="excel-status-info">Pronto</span>
-      <div id="excel-calc-summary" style="display: flex; gap: 16px;"></div>
+      <div id="excel-calc-summary" style="display: flex; gap: 16px; flex-wrap: wrap;"></div>
     </div>
+  </div>
   `;
 
-  const btnBack = container.querySelector('#btn-back-excel') as HTMLButtonElement;
+  bindToolHeader(container, {
+    toolId: 'mini-excel',
+    backBtnSelector: '#btn-back-excel',
+    favBtnSelector: '#btn-fav-excel',
+    fallbackHash: '#/utilitarios',
+  });
+
   const tplSelect = container.querySelector('#excel-template-select') as HTMLSelectElement;
   const btnImport = container.querySelector('#btn-excel-import') as HTMLButtonElement;
   const fileCsv = container.querySelector('#excel-file-csv') as HTMLInputElement;
@@ -157,8 +166,6 @@ export function renderMiniExcel(container: HTMLElement) {
   const thead = container.querySelector('#excel-thead') as HTMLTableSectionElement;
   const tbody = container.querySelector('#excel-tbody') as HTMLTableSectionElement;
   const calcSummary = container.querySelector('#excel-calc-summary') as HTMLDivElement;
-
-  btnBack.addEventListener('click', () => { window.location.hash = ''; });
 
   // Recalculate whole grid
   function recalculateGrid() {
@@ -242,7 +249,7 @@ export function renderMiniExcel(container: HTMLElement) {
     if (data.value === '#ERRO!' || data.value === '#CIRCULAR!' || data.value === '#VALOR!' || data.value === '#DIV/0!') {
       td.style.color = '#ef4444';
     } else {
-      td.style.color = 'var(--text-primary)';
+      td.style.color = 'var(--text-main)';
     }
   }
 

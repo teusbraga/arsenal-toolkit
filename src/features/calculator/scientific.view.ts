@@ -1,5 +1,6 @@
 import { historyManager } from '../../core/history/history.manager';
 import { store } from '../../app/store';
+import { bindToolHeader } from '../../components/ToolHeader';
 
 export function renderScientificCalculator(container: HTMLElement): void {
   const isFav = store.getState().favorites.includes('scientific-calc');
@@ -25,7 +26,7 @@ export function renderScientificCalculator(container: HTMLElement): void {
       <!-- Visor -->
       <div style="background: var(--bg-muted); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 16px; text-align: right; margin-bottom: 14px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-          <button id="deg-rad-toggle" style="font-size: 0.72rem; font-weight: 700; background: var(--bg-surface); border: 1px solid var(--border-color); padding: 2px 8px; border-radius: var(--radius-xs); color: var(--text-secondary);">DEG</button>
+          <button id="deg-rad-toggle" style="font-size: 0.75rem; font-weight: 700; background: var(--bg-surface); border: 1px solid var(--border-color); padding: 4px 10px; min-height: 32px; border-radius: var(--radius-xs); color: var(--text-secondary);">DEG</button>
           <div id="sci-expression" style="font-size: 0.85rem; color: var(--text-secondary); min-height: 20px; font-family: var(--font-mono);"></div>
         </div>
         <div id="sci-display" style="font-size: 1.8rem; font-weight: 700; color: var(--text-main); font-family: var(--font-mono); overflow-x: auto;">0</div>
@@ -47,8 +48,8 @@ export function renderScientificCalculator(container: HTMLElement): void {
 
         <button class="sci-btn op" data-val="(">(</button>
         <button class="sci-btn op" data-val=")">)</button>
-        <button class="sci-btn op" data-val="DEL" style="color: #D97706;">⌫</button>
-        <button class="sci-btn op" data-val="C" style="background: #FEE2E2; color: #DC2626;">C</button>
+        <button class="sci-btn op" data-val="DEL" style="color: var(--status-warning);">⌫</button>
+        <button class="sci-btn op" data-val="C" style="background: var(--status-danger-bg); color: var(--status-danger);">C</button>
         <button class="sci-btn op" data-val="/">÷</button>
 
         <button class="sci-btn num" data-val="7">7</button>
@@ -99,8 +100,6 @@ export function renderScientificCalculator(container: HTMLElement): void {
     </style>
   `;
 
-  const btnBack = container.querySelector('#sci-btn-back') as HTMLButtonElement;
-  const btnFav = container.querySelector('#sci-btn-fav') as HTMLButtonElement;
   const exprEl = container.querySelector('#sci-expression') as HTMLElement;
   const dispEl = container.querySelector('#sci-display') as HTMLElement;
   const degRadBtn = container.querySelector('#deg-rad-toggle') as HTMLButtonElement;
@@ -109,11 +108,7 @@ export function renderScientificCalculator(container: HTMLElement): void {
   let currentVal = '0';
   let expr = '';
 
-  btnBack.addEventListener('click', () => { window.location.hash = '#/'; });
-  btnFav.addEventListener('click', () => {
-    store.toggleFavorite('scientific-calc');
-    btnFav.classList.toggle('active', store.getState().favorites.includes('scientific-calc'));
-  });
+  bindToolHeader(container, { toolId: 'scientific-calc', backBtnSelector: '#sci-btn-back', favBtnSelector: '#sci-btn-fav', fallbackHash: '#/utilitarios' });
 
   degRadBtn.addEventListener('click', () => {
     isDeg = !isDeg;
