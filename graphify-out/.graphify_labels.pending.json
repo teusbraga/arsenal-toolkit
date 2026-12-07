@@ -1,0 +1,14 @@
+{
+  "1": "initRouter",
+  "8": "main.ts",
+  "12": "pdf-vector-patch.service.ts",
+  "21": "showToast",
+  "24": "renderFileChecksum",
+  "27": "renderImageCompress",
+  "28": "renderFitnessCalculator",
+  "29": "renderPdfCompress",
+  "30": "renderPdfToExcel",
+  "31": "renderImageConvert",
+  "47": "renderPdfOrganize",
+  "48": "text-to-pdf.view.ts"
+}
